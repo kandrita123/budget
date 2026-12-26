@@ -16,7 +16,7 @@
 :root{
   --bg:#F3F4EF; --surface:#FFFFFF; --ink:#1C2420; --muted:#5F6E65; --line:#D9DED6; --soft:#E6EAE3;
   --accent:#1C2420; --on-accent:#FFFFFF; --sel:#1C2420;
-  --p-courses:#5E9E6E; --p-midis:#378ADD; --p-maison:#2BB3A6; --p-chat:#BA7517; --p-vetements:#D4537E; --p-voiture:#7F77DD; --p-bilan:#4D5A53; --p-export:#8A938D;
+  --p-courses:#4F8C5F; --p-midis:#2E78C7; --p-maison:#1E9488; --p-chat:#A86610; --p-vetements:#C4466F; --p-voiture:#6B63CC; --p-bilan:#4D5A53; --p-export:#6E7871;
   --c-drive:#3E6B4F; --c-magasin:#C08A2E; --c-autre:#7A5236; --c-livraison:#B8325A; --c-midi:#D46A3C; --c-recharge:#378ADD; --c-ecole:#7B5BA6; --c-entretien:#2E8C86; --c-hygiene:#3B93BF; --c-beaute:#B85F95; --c-chatfood:#BA7517; --c-litiere:#7D8C99;
   --d-cantine:#378ADD; --d-midi:#D46A3C; --d-tele:#E3B341; --d-off:#9AA39D;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
@@ -54,10 +54,12 @@ h1{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin:0 0 4px;line-he
 .big b{display:block;font-size:1.3rem;font-weight:800}
 .big small{opacity:.75;font-size:.88rem}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:118px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);cursor:pointer;text-align:left}
-.tile b{font-size:1.02rem;font-weight:700;line-height:1.2}
-.tile span.v{color:var(--muted);font-size:.88rem;line-height:1.25}
-.tile span.v strong{color:var(--ink);font-size:1.15rem;font-weight:800}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:136px;padding:14px 10px;border-radius:20px;border:0;color:#fff;cursor:pointer;text-align:center}
+.tile svg{width:72px;height:45px;margin-bottom:4px}
+.tile b{font-size:1.05rem;font-weight:700;line-height:1.2}
+.tile span.v{font-size:.86rem;line-height:1.25;opacity:.92}
+.tile span.v strong{font-size:1.2rem;font-weight:800}
+.tile:active{filter:brightness(.92)}
 
 /* saisir */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
@@ -446,6 +448,7 @@ const PICTO={
   bilan:['0 0 160 100','<path d="M44 86 L116 86"/><path d="M56 86 L56 58 M80 86 L80 22 M104 86 L104 44" stroke-width="14"/>'],
   export:['0 0 160 100','<path d="M52 56 L52 84 L108 84 L108 56"/><path d="M80 14 L80 64 M62 46 L80 64 L98 46"/>'],
 };
+const picto=p=>`<svg viewBox="${PICTO[p][0]}" aria-hidden="true"><g stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none">${PICTO[p][1]}</g></svg>`;
 const badge=p=>`<span class="badge" style="background:var(--p-${p})"><svg viewBox="${PICTO[p][0]}" aria-hidden="true"><g stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">${PICTO[p][1]}</g></svg></span>`;
 
 /* ---------- Postes et catégories ---------- */
@@ -691,7 +694,8 @@ function renderHome(){
     if(P.cats){const a=posteAvg(p);v=a?`<strong>${eur0.format(a.avg)}</strong> / mois`:(posteFirst(p)?'Pas encore de mois terminé':'Aucune dépense')}
     else if(p==='export'){const d=state.settings.lastExport;v=d?'Dernière sauvegarde le '+new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'Jamais sauvegardé'}
     else v=p==='bilan'?'Étape 3':'Étape 2';
-    b.innerHTML=badge(p)+`<b>${P.label}</b><span class="v">${v}</span>`;
+    b.style.background=`var(--p-${p})`;
+    b.innerHTML=picto(p)+`<b>${P.label}</b><span class="v">${v}</span>`;
     box.appendChild(b);
   }
 }

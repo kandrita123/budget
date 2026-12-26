@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon budget</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon budget">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F4EF; --surface:#FFFFFF; --ink:#1C2420; --muted:#5F6E65; --line:#D9DED6; --soft:#E6EAE3;
+  --accent:#1C2420; --on-accent:#FFFFFF; --sel:#1C2420;
+  --p-courses:#5E9E6E; --p-midis:#378ADD; --p-maison:#2BB3A6; --p-chat:#BA7517; --p-vetements:#D4537E; --p-voiture:#7F77DD; --p-bilan:#4D5A53; --p-export:#8A938D;
+  --c-drive:#3E6B4F; --c-magasin:#C08A2E; --c-autre:#7A5236; --c-livraison:#B8325A; --c-midi:#D46A3C; --c-recharge:#378ADD; --c-ecole:#7B5BA6; --c-entretien:#2E8C86; --c-hygiene:#3B93BF; --c-beaute:#B85F95; --c-chatfood:#BA7517; --c-litiere:#7D8C99;
+  --d-cantine:#378ADD; --d-midi:#D46A3C; --d-tele:#E3B341; --d-off:#9AA39D;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light; box-sizing:border-box;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#121614; --surface:#1C221F; --ink:#E7ECE8; --muted:#97A59C; --line:#2E3833; --soft:#252D29;
+    --accent:#E7ECE8; --on-accent:#121614; --sel:#E7ECE8;
+    --c-drive:#6FA683; --c-magasin:#D9A84E; --c-autre:#C49A78; --c-livraison:#E46D90; --c-midi:#E8895E; --c-recharge:#7CB0EA; --c-ecole:#A88BD0; --c-entretien:#5CC0B8; --c-hygiene:#6CC3E6; --c-beaute:#E08DBE; --c-chatfood:#D9A350; --c-litiere:#A9B6C2;
+    --d-cantine:#4F95E0; --d-midi:#E8895E; --d-tele:#E8C55A; --d-off:#4B5651;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;line-height:1.45;font-size:16px}
+main{max-width:560px;margin:0 auto;padding:14px 16px 56px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--p-midis);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+
+/* en-têtes */
+.top{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 6px}
+.back{border:0;background:none;color:var(--muted);font-weight:500;padding:10px 8px 10px 0;cursor:pointer;font-size:1rem}
+h1{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin:0 0 4px;line-height:1.15}
+.sub{color:var(--muted);margin:0 0 18px;font-size:.92rem}
+.badge{flex:none;display:inline-flex;align-items:center;justify-content:center;width:54px;height:36px;border-radius:10px}
+.badge svg{width:46px;height:29px}
+.title-row{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.title-row h1{margin:0}
+
+/* accueil */
+.big{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;border:0;border-radius:18px;background:var(--accent);color:var(--on-accent);padding:14px 18px;cursor:pointer;text-align:left;margin:6px 0 16px}
+.big .plus{width:44px;height:44px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1;flex:none}
+.big b{display:block;font-size:1.3rem;font-weight:800}
+.big small{opacity:.75;font-size:.88rem}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:118px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);cursor:pointer;text-align:left}
+.tile b{font-size:1.02rem;font-weight:700;line-height:1.2}
+.tile span.v{color:var(--muted);font-size:.88rem;line-height:1.25}
+.tile span.v strong{color:var(--ink);font-size:1.15rem;font-weight:800}
+
+/* saisir */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:1.05rem;margin:0 0 10px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick button{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500;text-align:left;line-height:1.2}
+.quick button[aria-pressed="true"]{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel);background:var(--surface)}
+.quick i,.opt i,.cal-legend i{width:12px;height:12px;border-radius:4px;display:inline-block;flex:none}
+.remind{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:.92rem}
+.remind button{border:0;background:none;font-weight:700;cursor:pointer;white-space:nowrap;padding:6px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.action{display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-height:96px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);cursor:pointer;text-align:left}
+.action b{font-size:1rem}
+.action small{color:var(--muted);font-size:.84rem;line-height:1.25}
+.action:disabled{opacity:.5;cursor:default}
+
+/* formulaires */
+fieldset{border:0;margin:0 0 16px;padding:0}
+legend,.field-label{font-weight:500;margin-bottom:8px;display:block;padding:0}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cats label{position:relative}
+.cats input{position:absolute;opacity:0;inset:0;margin:0}
+.cats span{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.cats input:checked + span{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel);font-weight:700}
+.cats input:focus-visible + span{outline:3px solid var(--p-midis);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.row.one{grid-template-columns:1fr}
+.row>div{min-width:0}
+input[type="date"]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%}
+.input{width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:16px;min-height:48px}
+select.input{-webkit-appearance:none;appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;background-size:5px 5px;background-repeat:no-repeat}
+.amount-input{font-size:1.4rem;font-weight:700}
+.hint{color:var(--muted);font-size:.88rem;margin:0 0 14px}
+.primary{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:1.05rem;cursor:pointer}
+.secondary{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;margin:0 6px 8px 0}
+.danger{color:#C0392B}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
+.chip{border:1px dashed var(--line);background:none;border-radius:999px;padding:7px 12px;cursor:pointer;color:var(--muted);font-size:.9rem}
+.rep-line{display:grid;grid-template-columns:1fr 7.5em 40px;gap:8px;margin-bottom:8px;align-items:center}
+.rep-res{list-style:none;margin:0 0 14px;padding:0}
+.rep-res li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.rep-res li.tot{font-weight:700;border-bottom:0}
+.section-title{font-size:1.1rem;font-weight:700;margin:24px 0 10px}
+
+/* listes */
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0 0 18px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;padding:12px 2px;cursor:pointer;color:var(--muted);font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--sel);font-weight:700}
+.month-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.month-nav button,.cal-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:22px;line-height:1;cursor:pointer}
+.month-nav button:disabled,.cal-nav button:disabled{opacity:.3;cursor:default}
+.month-name{font-size:1.05rem;font-weight:500;text-transform:capitalize;color:var(--muted)}
+.total{font-size:clamp(2.4rem,11vw,3.4rem);font-weight:800;letter-spacing:-.03em;line-height:1;margin:12px 0 6px;text-align:center}
+.total-sub{color:var(--muted);font-size:.92rem;margin:0 0 10px;text-align:center}
+.bar{display:flex;height:14px;border-radius:5px;overflow:hidden;background:var(--soft);gap:2px;margin:8px 0}
+.bar span{display:block;height:100%}
+.legend{list-style:none;margin:10px 0 20px;padding:0;display:grid;grid-template-columns:1fr auto;row-gap:6px;column-gap:12px;font-size:.92rem}
+.legend li{display:contents}
+.legend .lbl{display:flex;align-items:center;gap:8px}
+.legend .amt{text-align:right;font-weight:500}
+.dot{width:12px;height:12px;border-radius:4px;flex:none;display:inline-block}
+.day{margin:0 0 14px}
+.day h3{font-size:.88rem;font-weight:500;color:var(--muted);margin:0 0 6px}
+.entry{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:6px;cursor:pointer;text-align:left}
+.entry.virtual{background:transparent;border-style:dashed;cursor:default}
+.entry .what{min-width:0}
+.entry .what small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry .amt{font-weight:700}
+.entry .chev{color:var(--muted)}
+.empty-msg{color:var(--muted);padding:16px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat.wide{grid-column:1/-1}
+.stat b{display:block;font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:.88rem}
+.mlist{list-style:none;margin:0;padding:0}
+.mlist .hm{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-bottom:1px solid var(--line);padding:10px 2px}
+.mlist .m{text-transform:capitalize;font-weight:500}
+.mlist small{grid-column:1/-1;color:var(--muted)}
+.mlist .v{font-weight:700}
+.mlist .cur{opacity:.55}
+.mlist button.hm{width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer}
+
+/* calendrier */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-nav h2{font-size:1.15rem;margin:0;text-transform:capitalize}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted);margin-bottom:10px}
+.cal-legend span{display:inline-flex;align-items:center;gap:5px}
+.cal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cal .h{text-align:center;font-size:.8rem;color:var(--muted)}
+.cal button{aspect-ratio:1/1;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:1rem;cursor:pointer;color:var(--ink);padding:0}
+.cal button.future{border-style:dashed;color:var(--muted)}
+.cal button.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.cal button.s-cantine{background:var(--d-cantine);border-color:transparent;color:#fff}
+.cal button.s-midi{background:var(--d-midi);border-color:transparent;color:#fff}
+.cal button.s-tele{background:var(--d-tele);border-color:transparent;color:#1C2420}
+.cal button.s-off{background:var(--d-off);border-color:transparent;color:#fff}
+.cal .ferie{aspect-ratio:1/1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:.7rem;background:repeating-linear-gradient(45deg,transparent 0 6px,var(--soft) 6px 12px)}
+.cal .ferie b{font-size:1rem}
+.cal-count{font-size:.92rem;margin:12px 0 14px}
+.grid-head,.grid li{display:grid;gap:8px 10px;align-items:center}
+.grid-head{color:var(--muted);font-size:.85rem;text-align:center;margin-bottom:4px}
+.grid-head span:first-child{text-align:left}
+.grid{list-style:none;margin:0;padding:0}
+.grid li{padding:10px 0;border-bottom:1px solid var(--line)}
+.grid .m{text-transform:capitalize;font-weight:500}
+.grid .m small{display:block;color:var(--muted);font-weight:400;text-transform:none;font-size:.85rem}
+.grid input{text-align:center;padding:10px 4px}
+.g2{grid-template-columns:1fr 5em}
+.g3{grid-template-columns:1fr 6em 4.6em}
+details{margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:500;padding:6px 0}
+.settings-grid{display:grid;grid-template-columns:1fr 7em;gap:10px 12px;align-items:center;margin:12px 0 18px}
+.days{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.days label{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+
+/* feuilles */
+.sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.sheet h3{margin:0 0 12px;text-transform:capitalize}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;margin-bottom:6px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500}
+.status{color:var(--muted);font-size:.85rem;margin-top:22px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:30}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ============ ACCUEIL ============ -->
+<section id="v-home">
+  <h1 style="margin-top:6px">Mon budget</h1>
+  <p class="sub">Sous chaque poste : la moyenne par mois, sur les mois terminés.</p>
+  <button class="big" data-go="saisir"><span class="plus" aria-hidden="true">+</span><span><b>Saisir</b><small>Une dépense, un midi, une facture…</small></span></button>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<!-- ============ SAISIR ============ -->
+<section id="v-saisir" hidden>
+  <div class="top"><button class="back" data-go="">‹ Accueil</button></div>
+  <h1>Saisir</h1>
+  <p class="sub">Choisissez ce que vous voulez ajouter.</p>
+  <div class="card" id="todayCard">
+    <h2 id="todayTitle">Midi d'aujourd'hui</h2>
+    <div class="quick" id="todayBtns">
+      <button data-s="cantine"><i style="background:var(--d-cantine)"></i>Cantine</button>
+      <button data-s="midi"><i style="background:var(--d-midi)"></i>Sandwich ou resto</button>
+      <button data-s="tele"><i style="background:var(--d-tele)"></i>Télétravail</button>
+      <button data-s="off"><i style="background:var(--d-off)"></i>Congé, déplacement</button>
+    </div>
+    <p class="hint" id="todayNone" hidden style="margin:0"></p>
+    <div id="todayMidi" hidden style="margin-top:12px">
+      <div class="row">
+        <div><label class="field-label" for="tAmt">Montant (€)</label><input class="input" id="tAmt" inputmode="decimal"></div>
+        <div><label class="field-label" for="tNote">Note</label><input class="input" id="tNote" placeholder="ex. sandwich"></div>
+      </div>
+      <button class="primary" id="tOk">Enregistrer le midi</button>
+    </div>
+    <div class="remind" id="remind" hidden><span id="remindTxt"></span><button data-go="midis">Compléter ›</button></div>
+  </div>
+  <div class="actions">
+    <button class="action" data-go="depense"><b>Une dépense</b><small>Courses, cantine, maison et beauté, chat</small></button>
+    <button class="action" data-go="repartir"><b>Commande à répartir</b><small>Une commande sur plusieurs postes, remises réparties</small></button>
+    <button class="action" disabled><b>Un plein</b><small>Arrive avec le carré Voiture</small></button>
+    <button class="action" data-go="facture"><b>Facture Raphaëlle</b><small>Cantine du collège, chaque mois</small></button>
+  </div>
+</section>
+
+<!-- ============ UNE DÉPENSE ============ -->
+<section id="v-depense" hidden>
+  <div class="top"><button class="back" data-go="saisir">‹ Saisir</button></div>
+  <h1>Une dépense</h1>
+  <fieldset><legend>Poste</legend><div class="cats" id="posteChips"></div></fieldset>
+  <fieldset><legend>Catégorie</legend><div class="cats" id="catChips"></div></fieldset>
+  <p class="hint" id="catHint"></p>
+  <div class="row">
+    <div><label class="field-label" for="amount">Montant (€)</label><input class="input amount-input" id="amount" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+    <div><label class="field-label" for="date">Date</label><input class="input" id="date" type="date"></div>
+  </div>
+  <div class="row one"><div><label class="field-label" for="note">Note (facultatif)</label><input class="input" id="note" placeholder="ex. Auchan, Picard" autocomplete="off"></div></div>
+  <div class="chips" id="noteChips"></div>
+  <button class="primary" id="addBtn">Ajouter</button>
+  <h2 class="section-title">Dernières saisies</h2>
+  <div id="recent"></div>
+</section>
+
+<!-- ============ COMMANDE À RÉPARTIR ============ -->
+<section id="v-repartir" hidden>
+  <div class="top"><button class="back" data-go="saisir">‹ Saisir</button></div>
+  <h1>Commande à répartir</h1>
+  <p class="sub">Pour une commande qui mélange plusieurs postes. Indiquez le prix des articles de chaque catégorie, avant remises. Les remises, bons et cagnotte sont répartis au prorata.</p>
+  <div class="row">
+    <div><label class="field-label" for="rDate">Date</label><input class="input" id="rDate" type="date"></div>
+    <div><label class="field-label" for="rNote">Enseigne</label><input class="input" id="rNote" value="Monoprix"></div>
+  </div>
+  <span class="field-label">Articles par catégorie (€)</span>
+  <div id="rLines"></div>
+  <button class="secondary" id="rAdd">+ Ajouter une catégorie</button>
+  <div class="row one" style="margin-top:8px"><div><label class="field-label" for="rRemise">Remises, bons d'achat et cagnotte (€, total)</label><input class="input" id="rRemise" inputmode="decimal" placeholder="0,00"></div></div>
+  <ul class="rep-res" id="rRes"></ul>
+  <button class="primary" id="rSave">Enregistrer</button>
+</section>
+
+<!-- ============ FACTURE RAPHAËLLE ============ -->
+<section id="v-facture" hidden>
+  <div class="top"><button class="back" data-go="saisir">‹ Saisir</button></div>
+  <h1>Facture Raphaëlle</h1>
+  <p class="sub">Recopiez la facture de cantine : le total TTC et le nombre de repas facturés, dans le mois qu'elle couvre (pas celui où vous la recevez).</p>
+  <div class="row one"><div><label class="field-label" for="fMonth">Mois couvert</label><select class="input" id="fMonth"></select></div></div>
+  <div class="row">
+    <div><label class="field-label" for="fAmt">Total (€)</label><input class="input amount-input" id="fAmt" inputmode="decimal" placeholder="0,00"></div>
+    <div><label class="field-label" for="fRepas">Repas</label><input class="input amount-input" id="fRepas" inputmode="numeric" placeholder="0"></div>
+  </div>
+  <p class="hint" id="fHint"></p>
+  <button class="primary" id="fSave">Enregistrer la facture</button>
+</section>
+
+<!-- ============ POSTE GÉNÉRIQUE ============ -->
+<section id="v-poste" hidden>
+  <div class="top"><button class="back" data-go="">‹ Accueil</button></div>
+  <div class="title-row"><span class="badge" id="pBadge"></span><h1 id="pTitle"></h1></div>
+  <p class="sub" id="pSub"></p>
+  <nav class="tabs" role="tablist" id="pTabs">
+    <button role="tab" data-t="hist" aria-selected="true">Historique</button>
+    <button role="tab" data-t="bilan" aria-selected="false">Bilan</button>
+  </nav>
+  <div id="p-hist">
+    <div class="month-nav"><button id="pPrev" aria-label="Mois précédent">‹</button><div class="month-name" id="pMonth"></div><button id="pNext" aria-label="Mois suivant">›</button></div>
+    <div class="total" id="pTotal"></div>
+    <p class="total-sub" id="pCount"></p>
+    <div class="bar" id="pBar"></div>
+    <ul class="legend" id="pLegend"></ul>
+    <p class="hint">Touchez une dépense pour la modifier ou la supprimer.</p>
+    <div id="pList"></div>
+  </div>
+  <div id="p-bilan" hidden>
+    <div class="row one" id="pFrom"></div>
+    <div class="stats" id="pStats"></div>
+    <h2 class="section-title">Mois par mois</h2>
+    <p class="hint" style="margin:0 0 6px">Touchez un mois terminé pour l'exclure de la moyenne (mois incomplet, exceptionnel).</p>
+    <ul class="mlist" id="pMonths"></ul>
+  </div>
+</section>
+
+<!-- ============ MIDIS ============ -->
+<section id="v-midis" hidden>
+  <div class="top"><button class="back" data-go="">‹ Accueil</button></div>
+  <div class="title-row"><span class="badge" id="mBadge"></span><h1>Midis</h1></div>
+  <p class="sub" id="mSub"></p>
+  <nav class="tabs" role="tablist" id="mTabs">
+    <button role="tab" data-t="moi" aria-selected="true">Moi</button>
+    <button role="tab" data-t="fille" aria-selected="false">Raphaëlle</button>
+    <button role="tab" data-t="bilan" aria-selected="false">Bilan</button>
+  </nav>
+  <div id="m-moi">
+    <div class="cal-nav"><button id="calPrev" aria-label="Mois précédent">‹</button><h2 id="calTitle"></h2><button id="calNext" aria-label="Mois suivant">›</button></div>
+    <div class="cal-legend">
+      <span><i style="background:var(--d-cantine)"></i>Cantine</span>
+      <span><i style="background:var(--d-midi)"></i>Sandwich ou resto</span>
+      <span><i style="background:var(--d-tele)"></i>Télétravail</span>
+      <span><i style="background:var(--d-off)"></i>Congé, déplacement</span>
+    </div>
+    <div class="cal" id="cal"></div>
+    <p class="cal-count" id="calCount"></p>
+    <div class="stats" id="cardStats"></div>
+    <div class="row" style="align-items:end">
+      <div><label class="field-label" for="solde">Solde de ma carte</label><input class="input" id="solde" inputmode="decimal" placeholder="ex. 42,50"></div>
+      <div><label class="field-label" for="soldeDate">Lu le</label><input class="input" id="soldeDate" type="date"></div>
+    </div>
+    <p class="hint" style="margin-top:-6px">Solde lu avant le repas du jour. Les recharges se saisissent dans Saisir › Une dépense › Midis.</p>
+    <h2 class="section-title" id="mListTitle"></h2>
+    <div id="mList"></div>
+    <h2 class="section-title">Mois par mois</h2>
+    <div class="grid-head g2"><span>Mois</span><span>Jours à Saint-Denis</span></div>
+    <ul class="grid" id="midis"></ul>
+  </div>
+  <div id="m-fille" hidden>
+    <p class="hint">Une ligne par mois : total de la facture et repas facturés. Vous pouvez aussi saisir une facture depuis Saisir.</p>
+    <div class="grid-head g3"><span>Mois</span><span>Facture (€)</span><span>Repas</span></div>
+    <ul class="grid" id="fille"></ul>
+    <details>
+      <summary>Réglages de la demi-pension</summary>
+      <div class="settings-grid">
+        <label for="r-demipension">Prix d'un repas (€)</label><input class="input" id="r-demipension" inputmode="decimal">
+        <label for="demiFrom">Demi-pension à partir du</label><input class="input" id="demiFrom" type="date">
+        <span>Jours de cantine</span><span></span>
+        <div class="days" id="schoolDays"></div>
+      </div>
+      <button class="secondary" id="saveRates">Enregistrer les réglages</button>
+    </details>
+  </div>
+  <div id="m-bilan" hidden>
+    <div class="row one" id="mFrom"></div>
+    <div class="stats" id="midisStats"></div>
+    <h2 class="section-title">Mois par mois</h2>
+    <p class="hint" style="margin:0 0 6px">Touchez un mois terminé pour l'exclure de la moyenne.</p>
+    <ul class="mlist" id="midisMonths"></ul>
+  </div>
+</section>
+
+<!-- ============ EXPORT ============ -->
+<section id="v-export" hidden>
+  <div class="top"><button class="back" data-go="">‹ Accueil</button></div>
+  <div class="title-row"><span class="badge" id="eBadge"></span><h1>Export</h1></div>
+  <p class="sub" id="eSub"></p>
+  <div class="card">
+    <h2>Sauvegarde générale</h2>
+    <p class="hint">Un seul fichier avec toutes les données de l'appli. À faire chaque mois, et toujours avant de supprimer ou recréer l'icône.</p>
+    <button class="primary" id="exportBtn">Exporter la sauvegarde</button>
+    <button class="secondary" id="restoreBtn" style="margin-top:10px">Restaurer une sauvegarde</button>
+  </div>
+  <div class="card">
+    <h2>Importer les anciennes applis</h2>
+    <p class="hint">Fichier CSV de l'appli « Mon poste alimentation » : dépenses, calendrier des midis, solde de carte et factures de Raphaëlle. Les lignes déjà présentes sont ignorées. Les fichiers des applis voiture et vêtements s'importeront avec leurs carrés, à l'étape suivante.</p>
+    <button class="secondary" id="importBtn">Importer un fichier alimentation</button>
+  </div>
+  <div class="card">
+    <h2>Tableur</h2>
+    <p class="hint">Toutes les dépenses en CSV, pour les ouvrir dans Numbers ou Excel.</p>
+    <button class="secondary" id="csvBtn">Exporter en CSV</button>
+  </div>
+  <button class="secondary danger" id="clearBtn" style="margin-top:8px">Tout effacer</button>
+  <input type="file" id="importFile" accept=".csv,text/csv,text/plain" hidden>
+  <input type="file" id="restoreFile" accept=".json,application/json,text/plain" hidden>
+</section>
+
+<!-- ============ BIENTÔT ============ -->
+<section id="v-soon" hidden>
+  <div class="top"><button class="back" data-go="">‹ Accueil</button></div>
+  <div class="title-row"><span class="badge" id="sBadge"></span><h1 id="sTitle"></h1></div>
+  <p class="sub" id="sTxt"></p>
+</section>
+
+<p class="status">Données enregistrées sur cet appareil uniquement. Pensez à exporter une sauvegarde chaque mois.</p>
+</main>
+
+<!-- feuille : un jour du calendrier -->
+<div class="sheet-back" id="sheetBack" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle"></h3>
+    <button class="opt" data-s="cantine"><i style="background:var(--d-cantine)"></i>À Saint-Denis, cantine</button>
+    <button class="opt" data-s="midi"><i style="background:var(--d-midi)"></i>À Saint-Denis, sandwich ou restaurant</button>
+    <div id="midiBox" hidden style="margin:4px 0 12px">
+      <div class="row">
+        <div><label class="field-label" for="midiAmt">Montant (€)</label><input class="input" id="midiAmt" inputmode="decimal"></div>
+        <div><label class="field-label" for="midiNote">Note</label><input class="input" id="midiNote" placeholder="ex. sandwich"></div>
+      </div>
+      <button class="primary" id="midiOk">Enregistrer</button>
+    </div>
+    <button class="opt" data-s="tele"><i style="background:var(--d-tele)"></i>Télétravail</button>
+    <button class="opt" data-s="off"><i style="background:var(--d-off)"></i>Congé, déplacement, à ne pas compter</button>
+    <button class="opt" data-s="">Effacer</button>
+    <button class="secondary" id="sheetClose" style="width:100%;margin:8px 0 0">Annuler</button>
+  </div>
+</div>
+
+<!-- feuille : modifier une dépense -->
+<div class="sheet-back" id="editBack" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <h3 id="editTitle">Modifier la dépense</h3>
+    <div class="row one"><div><label class="field-label" for="eCat">Catégorie</label><select class="input" id="eCat"></select></div></div>
+    <div class="row">
+      <div><label class="field-label" for="eAmt">Montant (€)</label><input class="input amount-input" id="eAmt" inputmode="decimal"></div>
+      <div><label class="field-label" for="eDate">Date</label><input class="input" id="eDate" type="date"></div>
+    </div>
+    <div class="row one"><div><label class="field-label" for="eNote">Note</label><input class="input" id="eNote"></div></div>
+    <button class="primary" id="eSave">Enregistrer</button>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="secondary danger" id="eDel" style="flex:1;margin:0">Supprimer</button>
+      <button class="secondary" id="eCancel" style="flex:1;margin:0">Annuler</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- Pictogrammes (repris de l'icône) ---------- */
+const PICTO={
+  courses:['64 57 160 100','<path d="M104 92 L184 92 L174 142 L114 142 Z"/><path d="M124 92 L138 66 M164 92 L150 66"/><path d="M132 108 L132 126 M156 108 L156 126"/>'],
+  midis:['288 57 160 100','<path d="M340 64 L340 150 M326 64 L326 92 Q326 104 340 104 Q354 104 354 92 L354 64"/><path d="M398 150 L398 64 Q376 76 376 106 L398 110"/>'],
+  maison:['64 206 160 100','<path d="M114 230 L134 230 L134 248 Q150 256 150 276 L150 300 Q150 306 144 306 L104 306 Q98 306 98 300 L98 276 Q98 256 114 248 Z"/><path d="M120 216 L128 216"/><path d="M186 232 Q190 252 206 256 Q190 260 186 280 Q182 260 166 256 Q182 252 186 232 Z" fill="#fff" stroke-width="4"/>'],
+  chat:['288 206 160 100','<path d="M332 252 L330 210 L354 232 Q368 228 382 232 L406 210 L404 252 Q420 268 416 284 Q410 304 368 304 Q326 304 320 284 Q316 268 332 252 Z"/><path d="M296 266 L320 270 M294 280 L318 280 M296 294 L320 290 M440 266 L416 270 M442 280 L418 280 M440 294 L416 290"/>'],
+  vetements:['64 355 160 100','<path d="M144 404 L144 396 C144 388 157 386 157 374 C157 366 151 360 144 360 C137 360 131 366 131 373"/><path d="M144 404 L86 440 Q80 446 88 446 L200 446 Q208 446 202 440 Z"/>'],
+  voiture:['288 355 160 100','<path d="M300 420 L300 402 L330 400 L348 374 L392 374 L410 400 L436 402 L436 420 Z"/><circle cx="334" cy="424" r="13" fill="var(--p-voiture)"/><circle cx="402" cy="424" r="13" fill="var(--p-voiture)"/>'],
+  bilan:['0 0 160 100','<path d="M44 86 L116 86"/><path d="M56 86 L56 58 M80 86 L80 22 M104 86 L104 44" stroke-width="14"/>'],
+  export:['0 0 160 100','<path d="M52 56 L52 84 L108 84 L108 56"/><path d="M80 14 L80 64 M62 46 L80 64 L98 46"/>'],
+};
+const badge=p=>`<span class="badge" style="background:var(--p-${p})"><svg viewBox="${PICTO[p][0]}" aria-hidden="true"><g stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">${PICTO[p][1]}</g></svg></span>`;
+
+/* ---------- Postes et catégories ---------- */
+const POSTES={
+  courses:{label:'Courses',cats:['drive','magasin','autre','livraison']},
+  midis:{label:'Midis',cats:['recharge','midi']},
+  maison:{label:'Maison et beauté',cats:['entretien','hygiene','beaute']},
+  chat:{label:'Chat',cats:['chatfood','litiere']},
+  vetements:{label:'Vêtements',soon:'Le carré Vêtements (Moi, Raphaëlle, Bilan) arrive à l\'étape 2, avec l\'import de votre ancienne appli.'},
+  voiture:{label:'Voiture',soon:'Le carré Voiture (Historique, Échéances, Bilan) et la saisie d\'un plein arrivent à l\'étape 2, avec l\'import de votre ancienne appli.'},
+  bilan:{label:'Bilan',soon:'Le bilan général (budget total par mois et par an, part de chaque poste, comparaison d\'une année à l\'autre) arrive à l\'étape 3. En attendant, chaque carré a son onglet Bilan.'},
+  export:{label:'Export'},
+};
+const SAISIE_POSTES=['courses','midis','maison','chat'];
+const CATS={
+  drive:{label:'Monoprix',poste:'courses',hint:'Commandes Monoprix. Une commande qui mélange courses et maison se saisit dans « Commande à répartir ».'},
+  magasin:{label:'Magasin',poste:'courses',hint:'Achats en magasin : Auchan, Picard, boulangerie, marché…',chips:['Auchan','Picard','Boulangerie']},
+  autre:{label:'Café',poste:'courses',hint:'Commandes de café Maxicoffee.',chips:['Maxicoffee']},
+  livraison:{label:'Deliveroo',poste:'courses',hint:'Repas livrés (Deliveroo, Uber Eats…) et plats tout prêts un jour où vous n\'êtes pas à Saint-Denis.',chips:['Deliveroo','Uber Eats']},
+  recharge:{label:'Recharge cantine',poste:'midis',hint:'Chaque recharge de votre carte de cantine, à sa date.'},
+  midi:{label:'Midi au travail',poste:'midis',hint:'Un jour à Saint-Denis sans cantine : sandwich, restaurant, ou repas apporté (0 €). Le plus simple : « Midi d\'aujourd\'hui » dans Saisir.'},
+  entretien:{label:'Entretien',poste:'maison',hint:'Produits ménagers et lessive.',chips:['Super Flacon','Amazon']},
+  hygiene:{label:'Hygiène',poste:'maison',hint:'Savon, shampoing, dentifrice, papier toilette, mouchoirs…',chips:['Super Flacon','Solide.bzh']},
+  beaute:{label:'Beauté',poste:'maison',hint:'Vos produits de beauté et de soin.'},
+  chatfood:{label:'Nourriture chat',poste:'chat',hint:'Croquettes, pâtées, friandises.',chips:['Zooplus','Wanimo']},
+  litiere:{label:'Litière',poste:'chat',hint:'Saisissez toujours son prix, même quand vous compensez avec vos parents (« compensé » en note).',chips:['Leclerc','compensé']},
+  ecole:{label:'Midi Raphaëlle',poste:'midis'},
+};
+const CAT_ALIASES={'drive monoprix':'drive','livraison monoprix':'drive','livraison / à emporter':'livraison','livraison de repas':'livraison','mes déjeuners':'midi','ma cantine':'midi','autre':'autre','café':'autre','cafe':'autre'};
+const isRechargeNote=n=>/recharge/i.test(n||'');
+const DEFAULTS={rates:{demipension:6.23},demiFrom:'2026-11-02',schoolDays:[1,2,4,5],work:{},fille:{},solde:null,days:{},lastExport:null,from:{courses:'2026-09',midis:'2026-09'},excl:{}};
+const WD=[[1,'lun.'],[2,'mar.'],[3,'mer.'],[4,'jeu.'],[5,'ven.']];
+const KEY_E='budget-entries',KEY_S='budget-settings',KEY_V='budget-vacances';
+const eur=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
+const eur0=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const $=id=>document.getElementById(id);
+const colorVar=id=>`var(--c-${id})`;
+const round2=v=>Math.round(v*100)/100;
+const uid=()=>'e'+Date.now()+Math.random().toString(36).slice(2,7);
+
+const state={entries:[],settings:structuredClone(DEFAULTS),view:'',poste:'courses',ptab:'hist',mtab:'moi',pmonth:{},dposte:'courses',dcat:'drive'};
+
+function ymOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function iso(d){return ymOf(d)+'-'+String(d.getDate()).padStart(2,'0')}
+function monthLabel(ym){const [y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}
+function shiftMonth(ym,n){const [y,m]=ym.split('-').map(Number);return ymOf(new Date(y,m-1+n,1))}
+function parseAmount(s){const v=parseFloat(String(s??'').replace(/\s/g,'').replace(',','.'));return isFinite(v)?round2(v):NaN}
+function fmtNum(v){return String(v).replace('.',',')}
+function dayLabel(d){return new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200)}
+const nowYm=()=>ymOf(new Date());
+const lastDone=()=>shiftMonth(nowYm(),-1);
+
+/* ---------- Stockage ---------- */
+function load(){
+  try{
+    const e=JSON.parse(localStorage.getItem(KEY_E)||'[]'),s=JSON.parse(localStorage.getItem(KEY_S)||'null');
+    state.entries=Array.isArray(e)?e:[];
+    if(s) state.settings=mergeSettings(s);
+  }catch(_){}
+}
+function mergeSettings(s){return {...structuredClone(DEFAULTS),...s,rates:{...DEFAULTS.rates,...(s.rates||{})},work:s.work||{},fille:s.fille||{},days:s.days||{},from:{...DEFAULTS.from,...(s.from||{})},excl:s.excl||{}}}
+function save(){
+  try{localStorage.setItem(KEY_E,JSON.stringify(state.entries));localStorage.setItem(KEY_S,JSON.stringify(state.settings))}
+  catch(_){toast('Enregistrement impossible sur cet appareil')}
+}
+
+/* ---------- Calendrier scolaire et jours fériés ---------- */
+let holidays=[];
+function parseVacances(text){
+  const isD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
+  return text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!l.startsWith('#'))
+    .map(l=>l.split(';').map(x=>x.trim().replace(/^"|"$/g,''))).filter(c=>isD(c[0]))
+    .map(c=>({debut:c[0],reprise:isD(c[1])?c[1]:c[0].slice(0,4)+'-09-01',nom:c[2]||''}));
+}
+async function loadVacances(){
+  let text=null;
+  try{const r=await fetch('vacances.csv',{cache:'no-cache'});if(r.ok){text=await r.text();try{localStorage.setItem(KEY_V,text)}catch(_){}}}catch(_){}
+  if(!text){try{text=localStorage.getItem(KEY_V)}catch(_){}}
+  holidays=text?parseVacances(text):[];
+  render();
+}
+function easter(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+  h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+  mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;
+  return new Date(y,mo-1,da);
+}
+const ferieCache={};
+function feries(y){
+  if(ferieCache[y]) return ferieCache[y];
+  const e=easter(y),plus=n=>{const x=new Date(e);x.setDate(x.getDate()+n);return iso(x)};
+  return ferieCache[y]=new Set([y+'-01-01',y+'-05-01',y+'-05-08',y+'-07-14',y+'-08-15',y+'-11-01',y+'-11-11',y+'-12-25',plus(1),plus(39),plus(50)]);
+}
+const isWorkday=s=>{const d=new Date(s+'T12:00'),wd=d.getDay();return wd!==0&&wd!==6&&!feries(d.getFullYear()).has(s)};
+const isVacation=d=>holidays.some(h=>d>=h.debut&&d<h.reprise);
+function calendarKnown(ym){
+  if(!holidays.length) return false;
+  const min=holidays.reduce((a,h)=>h.debut<a?h.debut:a,'9999'),max=holidays.reduce((a,h)=>h.reprise>a?h.reprise:a,'0000');
+  return ym>=min.slice(0,7)&&ym<=max.slice(0,7);
+}
+function monthCal(ym){
+  if(!calendarKnown(ym)) return null;
+  const [y,m]=ym.split('-').map(Number),n=new Date(y,m,0).getDate(),sd=new Set(state.settings.schoolDays||DEFAULTS.schoolDays);
+  let ouvres=0,classe=0,vac=0,repas=0;
+  for(let d=1;d<=n;d++){
+    const dt=new Date(y,m-1,d),wd=dt.getDay(),s=iso(dt);
+    if(wd===0||wd===6||feries(y).has(s)) continue;
+    ouvres++;
+    if(isVacation(s)) vac++; else{classe++;if(sd.has(wd)&&s>=(state.settings.demiFrom||'9999')) repas++}
+  }
+  return {ouvres,classe,vac,repas};
+}
+
+/* ---------- Calculs ---------- */
+const sumOf=list=>round2(list.reduce((a,e)=>a+e.amount,0));
+const entriesOf=cats=>state.entries.filter(e=>cats.includes(e.cat));
+function monthsFrom(first,to){const out=[];if(!first) return out;for(let m=first;m<=to;m=shiftMonth(m,1)) out.push(m);return out}
+/* montant d'un poste pour un mois, par catégorie */
+function posteMonth(p,ym){
+  const out={};
+  for(const c of POSTES[p].cats) out[c]=sumOf(state.entries.filter(e=>e.cat===c&&e.date.startsWith(ym)));
+  if(p==='midis') out.ecole=state.settings.fille[ym]?.montant||0;
+  return out;
+}
+const tot=o=>round2(Object.values(o).reduce((a,v)=>a+v,0));
+function posteFirst(p){
+  const ms=entriesOf(POSTES[p].cats).map(e=>e.date.slice(0,7));
+  if(p==='midis') ms.push(...Object.entries(state.settings.fille).filter(([,f])=>f.montant).map(([m])=>m));
+  return ms.sort()[0]||null;
+}
+/* moyenne par mois sur les mois terminés depuis le premier mois du poste */
+const startOf=p=>{const f=posteFirst(p),s=state.settings.from[p];return f&&s&&s>f?s:f};
+const isExcl=(p,m)=>(state.settings.excl[p]||[]).includes(m);
+const counted=(p,m)=>m>=startOf(p)&&m<nowYm()&&!isExcl(p,m);
+function posteAvg(p){
+  const first=startOf(p),months=monthsFrom(first,lastDone()).filter(m=>!isExcl(p,m));
+  if(!months.length) return null;
+  const parts={};let sum=0;
+  for(const m of months){const o=posteMonth(p,m);for(const [c,v] of Object.entries(o)){parts[c]=(parts[c]||0)+v;sum+=v}}
+  for(const c in parts) parts[c]/=months.length;
+  return {avg:sum/months.length,n:months.length,first:months[0],last:months[months.length-1],parts,excl:monthsFrom(first,lastDone()).length-months.length};
+}
+const calMonths=()=>[...new Set(Object.keys(state.settings.days).map(d=>d.slice(0,7)))];
+const midiDates=ym=>new Set(state.entries.filter(e=>e.cat==='midi'&&e.date.startsWith(ym)).map(e=>e.date));
+function dayState(d){
+  if(state.entries.some(e=>e.cat==='midi'&&e.date===d)) return 'midi';
+  return state.settings.days[d]||'';
+}
+function lunch(ym){
+  const inMonth=c=>state.entries.filter(e=>e.cat===c&&e.date.startsWith(ym));
+  const midis=inMonth('midi'),midiSum=sumOf(midis),recharges=sumOf(inMonth('recharge'));
+  if(calMonths().includes(ym)){
+    const md=midiDates(ym);
+    const cantine=Object.entries(state.settings.days).filter(([d,v])=>d.startsWith(ym)&&v==='cantine'&&!md.has(d)).length;
+    return {site:cantine+md.size,midiCount:midis.length,midiSum,recharges,repas:cantine,overflow:false,calendar:true};
+  }
+  const site=state.settings.work[ym]?.site||0;
+  return {site,midiCount:midis.length,midiSum,recharges,repas:Math.max(0,site-midis.length),overflow:midis.length>site&&site>0};
+}
+function cardStats(){
+  const sd=state.settings.solde,D=sd?.date||null;
+  const months=[...new Set([...Object.keys(state.settings.work),...calMonths()])].sort();
+  let repas=0,site=0,midiSum=0;
+  for(const m of months){
+    if(calMonths().includes(m)){
+      const md=midiDates(m);
+      const cant=Object.entries(state.settings.days).filter(([d,v])=>d.startsWith(m)&&v==='cantine'&&!md.has(d)&&(!D||d<D)).length;
+      const mids=state.entries.filter(e=>e.cat==='midi'&&e.date.startsWith(m)&&(!D||e.date<D));
+      repas+=cant;site+=cant+new Set(mids.map(e=>e.date)).size;midiSum+=mids.reduce((a,e)=>a+e.amount,0);
+    }else{
+      if(D&&m>D.slice(0,7)) continue;
+      const l=lunch(m);repas+=l.repas;site+=l.site;midiSum+=l.midiSum;
+    }
+  }
+  const rech=state.entries.filter(e=>e.cat==='recharge');
+  const rechargesAll=sumOf(rech),recharges=sumOf(rech.filter(e=>!D||e.date<=D));
+  const consomme=round2(recharges-(sd?.montant||0));
+  return {repas,site,midiSum:round2(midiSum),recharges,rechargesAll,solde:sd,D,consomme,prix:repas?consomme/repas:null,parJour:site?(consomme+midiSum)/site:null};
+}
+function addStat(st,v,l,wide){const d=document.createElement('div');d.className='stat'+(wide?' wide':'');d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=v;d.querySelector('span').textContent=l;st.appendChild(d)}
+function monthRow(ul,m,v,detail,p){
+  const li=document.createElement('li'),cur=m>=nowYm(),before=m<startOf(p),ex=isExcl(p,m);
+  const d=document.createElement(cur||before?'div':'button');d.className='hm'+(cur||before||ex?' cur':'');
+  d.innerHTML='<span class="m"></span><span class="v"></span><small></small>';
+  d.querySelector('.m').textContent=monthLabel(m)+(cur?' (en cours)':before?' (avant le début)':ex?' (exclu)':'');
+  d.querySelector('.v').textContent=eur.format(v);d.querySelector('small').textContent=detail;
+  if(ex) d.querySelector('.v').style.textDecoration='line-through';
+  if(!cur&&!before){d.type='button';d.addEventListener('click',()=>{
+    const s=new Set(state.settings.excl[p]||[]);s.has(m)?s.delete(m):s.add(m);
+    state.settings.excl[p]=[...s].sort();save();render();toast(s.has(m)?'Mois exclu de la moyenne':'Mois réintégré');
+  })}
+  li.appendChild(d);ul.appendChild(li);
+}
+function startPicker(box,p){
+  box.innerHTML='';const first=posteFirst(p);if(!first) return;
+  const lab=document.createElement('label');lab.className='field-label';lab.textContent='Moyenne calculée à partir de';lab.htmlFor='from-'+p;
+  const sel=document.createElement('select');sel.className='input';sel.id='from-'+p;
+  for(const m of monthsFrom(first,nowYm())){const o=document.createElement('option');o.value=m;o.textContent=monthLabel(m);sel.appendChild(o)}
+  sel.value=startOf(p);
+  sel.onchange=()=>{state.settings.from[p]=sel.value;save();render();toast('Début du calcul : '+monthLabel(sel.value))};
+  box.append(lab,sel);
+}
+
+/* ---------- Navigation ---------- */
+const VIEWS=['home','saisir','depense','repartir','facture','poste','midis','export','soon'];
+function route(){
+  const h=decodeURIComponent(location.hash.replace(/^#/,''));
+  let v='home';
+  if(['saisir','depense','repartir','facture','midis','export'].includes(h)) v=h;
+  else if(['courses','maison','chat'].includes(h)){v='poste';if(state.poste!==h){state.poste=h;state.ptab='hist'}}
+  else if(['vetements','voiture','bilan'].includes(h)){v='soon';state.soon=h}
+  state.view=v;
+  for(const x of VIEWS) $('v-'+x).hidden=x!==v;
+  if(v==='depense'){$('amount').value='';$('note').value='';if(!$('date').value) $('date').value=iso(new Date())}
+  if(v==='repartir') resetRepartir();
+  if(v==='facture') fillFacture();
+  render();window.scrollTo(0,0);
+}
+function go(h){if(location.hash.replace(/^#/,'')===h) route(); else location.hash=h}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled){go(b.dataset.go)}});
+window.addEventListener('hashchange',route);
+
+function render(){
+  const v=state.view;
+  if(v==='home') renderHome();
+  else if(v==='saisir') renderSaisir();
+  else if(v==='depense') renderDepense();
+  else if(v==='repartir') renderRepartir();
+  else if(v==='facture') updateFactureHint();
+  else if(v==='poste') renderPoste();
+  else if(v==='midis') renderMidisView();
+  else if(v==='export') renderExport();
+  else if(v==='soon') renderSoon();
+}
+
+/* ---------- Accueil ---------- */
+function renderHome(){
+  const box=$('tiles');box.innerHTML='';
+  for(const [p,P] of Object.entries(POSTES)){
+    const b=document.createElement('button');b.className='tile';b.dataset.go=p;
+    let v;
+    if(P.cats){const a=posteAvg(p);v=a?`<strong>${eur0.format(a.avg)}</strong> / mois`:(posteFirst(p)?'Pas encore de mois terminé':'Aucune dépense')}
+    else if(p==='export'){const d=state.settings.lastExport;v=d?'Dernière sauvegarde le '+new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'Jamais sauvegardé'}
+    else v=p==='bilan'?'Étape 3':'Étape 2';
+    b.innerHTML=badge(p)+`<b>${P.label}</b><span class="v">${v}</span>`;
+    box.appendChild(b);
+  }
+}
+
+/* ---------- Saisir ---------- */
+const ST_LABEL={cantine:'cantine',midi:'sandwich ou resto',tele:'télétravail',off:'congé ou déplacement'};
+function renderSaisir(){
+  const t=iso(new Date()),work=isWorkday(t);
+  $('todayTitle').textContent='Midi d\'aujourd\'hui, '+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  $('todayBtns').hidden=!work;$('todayNone').hidden=work;
+  if(!work){$('todayNone').textContent='Pas de midi à saisir aujourd\'hui (week-end ou jour férié).';$('todayMidi').hidden=true}
+  const st=dayState(t);
+  document.querySelectorAll('#todayBtns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st?'true':'false'));
+  // jours non renseignés sur les 7 derniers jours
+  const tracked=Object.keys(state.settings.days).sort()[0];
+  let miss=0;
+  for(let i=1;i<=7;i++){const d=new Date();d.setDate(d.getDate()-i);const s=iso(d);if(tracked&&s>=tracked&&isWorkday(s)&&!dayState(s)) miss++}
+  $('remind').hidden=!miss;
+  $('remindTxt').textContent=`${miss} jour${miss>1?'s':''} non renseigné${miss>1?'s':''} ces 7 derniers jours`;
+}
+function saveMidi(day,amount,note){
+  state.entries=state.entries.filter(e=>!(e.cat==='midi'&&e.date===day));
+  state.entries.push({id:uid(),date:day,cat:'midi',amount,note,createdAt:Date.now()});
+  state.settings.days[day]='cantine';
+  save();
+}
+function setDay(day,st){
+  const ex=state.entries.filter(e=>e.cat==='midi'&&e.date===day);
+  if(ex.length&&st!=='midi'){
+    if(!confirm(`Ce jour a un midi au travail de ${eur.format(sumOf(ex))}. Le supprimer ?`)) return false;
+    state.entries=state.entries.filter(e=>!(e.cat==='midi'&&e.date===day));
+  }
+  if(st) state.settings.days[day]=st; else delete state.settings.days[day];
+  return true;
+}
+document.querySelectorAll('#todayBtns button').forEach(b=>b.addEventListener('click',()=>{
+  const t=iso(new Date()),st=b.dataset.s;
+  if(st==='midi'){
+    const ex=state.entries.find(e=>e.cat==='midi'&&e.date===t);
+    $('tAmt').value=ex?fmtNum(ex.amount.toFixed(2)):'9,00';$('tNote').value=ex?.note||'';
+    $('todayMidi').hidden=false;$('tAmt').focus();$('tAmt').select();return;
+  }
+  $('todayMidi').hidden=true;
+  if(setDay(t,st)){save();render();toast('Midi : '+ST_LABEL[st])}
+}));
+$('tOk').addEventListener('click',()=>{
+  const a=parseAmount($('tAmt').value);
+  if(!(a>=0)){toast('Montant invalide');return}
+  saveMidi(iso(new Date()),a,$('tNote').value.trim());
+  $('todayMidi').hidden=true;render();toast('Midi enregistré : '+eur.format(a));
+});
+
+/* ---------- Une dépense ---------- */
+function renderDepense(){
+  const pc=$('posteChips');pc.innerHTML='';
+  for(const p of SAISIE_POSTES){
+    const l=document.createElement('label');
+    l.innerHTML=`<input type="radio" name="dposte" value="${p}"><span></span>`;
+    l.querySelector('span').textContent=POSTES[p].label;
+    const inp=l.querySelector('input');inp.checked=p===state.dposte;
+    inp.addEventListener('change',()=>{state.dposte=p;state.dcat=POSTES[p].cats[0];renderDepense()});
+    pc.appendChild(l);
+  }
+  const cc=$('catChips');cc.innerHTML='';
+  if(!POSTES[state.dposte].cats.includes(state.dcat)) state.dcat=POSTES[state.dposte].cats[0];
+  for(const c of POSTES[state.dposte].cats){
+    const l=document.createElement('label');
+    l.innerHTML=`<input type="radio" name="dcat" value="${c}"><span><i class="dot" style="background:${colorVar(c)}"></i></span>`;
+    l.querySelector('span').append(CATS[c].label);
+    const inp=l.querySelector('input');inp.checked=c===state.dcat;
+    inp.addEventListener('change',()=>{state.dcat=c;renderDepense()});
+    cc.appendChild(l);
+  }
+  $('catHint').textContent=CATS[state.dcat].hint||'';
+  const ch=$('noteChips');ch.innerHTML='';
+  for(const t of CATS[state.dcat].chips||[]){const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=t;b.onclick=()=>{$('note').value=t};ch.appendChild(b)}
+  ch.hidden=!ch.children.length;
+  const rec=$('recent');rec.innerHTML='';
+  const last=[...state.entries].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,5);
+  if(!last.length) rec.innerHTML='<p class="empty-msg">Aucune saisie pour l\'instant.</p>';
+  for(const e of last) rec.appendChild(entryRow(e,true));
+}
+$('addBtn').addEventListener('click',()=>{
+  const amount=parseAmount($('amount').value),date=$('date').value,cat=state.dcat;
+  const zeroOk=cat==='midi';
+  if(!(amount>0)&&!(zeroOk&&amount===0)){toast(zeroOk?'Indiquez un montant (0 pour un repas apporté)':'Indiquez un montant');$('amount').focus();return}
+  if(!date){toast('Indiquez une date');return}
+  if(cat==='midi'){
+    const ds=state.settings.days[date];
+    if((ds==='tele'||ds==='off')&&!confirm(`Ce jour est marqué ${ST_LABEL[ds]} dans le calendrier. Le passer en sandwich ou resto ?`)) return;
+    saveMidi(date,amount,$('note').value.trim());
+  }else{
+    state.entries.push({id:uid(),date,cat,amount,note:$('note').value.trim(),createdAt:Date.now()});save();
+  }
+  toast(`Ajouté : ${CATS[cat].label} ${eur.format(amount)}`);
+  $('amount').value='';$('note').value='';
+  render();
+});
+
+/* ---------- Commande à répartir ---------- */
+let repLines=[];
+function resetRepartir(){
+  if(!$('rDate').value) $('rDate').value=iso(new Date());
+  repLines=[{cat:'drive',v:''},{cat:'entretien',v:''}];$('rRemise').value='';
+  drawRepLines();
+}
+const REP_CATS=Object.keys(CATS).filter(c=>c!=='ecole'&&c!=='midi');
+function drawRepLines(){
+  const box=$('rLines');box.innerHTML='';
+  repLines.forEach((l,i)=>{
+    const row=document.createElement('div');row.className='rep-line';
+    const sel=document.createElement('select');sel.className='input';sel.setAttribute('aria-label','Catégorie');
+    for(const p of SAISIE_POSTES){const og=document.createElement('optgroup');og.label=POSTES[p].label;for(const c of POSTES[p].cats.filter(c=>REP_CATS.includes(c))){const o=document.createElement('option');o.value=c;o.textContent=CATS[c].label;og.appendChild(o)}sel.appendChild(og)}
+    sel.value=l.cat;sel.onchange=()=>{l.cat=sel.value;renderRepartir()};
+    const inp=document.createElement('input');inp.className='input';inp.inputMode='decimal';inp.placeholder='0,00';inp.value=l.v;inp.setAttribute('aria-label','Montant '+CATS[l.cat].label);
+    inp.oninput=()=>{l.v=inp.value;renderRepartir()};
+    const del=document.createElement('button');del.className='secondary';del.style.margin='0';del.style.padding='0';del.textContent='×';del.setAttribute('aria-label','Retirer');
+    del.onclick=()=>{repLines.splice(i,1);if(!repLines.length) repLines.push({cat:'drive',v:''});drawRepLines()};
+    row.append(sel,inp,del);box.appendChild(row);
+  });
+  renderRepartir();
+}
+function repCompute(){
+  const by={};
+  for(const l of repLines){const a=parseAmount(l.v);if(a>0) by[l.cat]=round2((by[l.cat]||0)+a)}
+  const cats=Object.keys(by),S=round2(cats.reduce((a,c)=>a+by[c],0));
+  const R=parseAmount($('rRemise').value)||0;
+  if(!cats.length||R<0||R>=S) return {cats,S,R,ok:false};
+  const paid=round2(S-R),res={};
+  for(const c of cats) res[c]=round2(by[c]-R*by[c]/S);
+  const diff=round2(paid-cats.reduce((a,c)=>a+res[c],0));
+  if(diff){const big=cats.reduce((a,c)=>by[c]>by[a]?c:a,cats[0]);res[big]=round2(res[big]+diff)}
+  return {cats,S,R,paid,res,by,ok:true};
+}
+function renderRepartir(){
+  const r=repCompute(),ul=$('rRes');ul.innerHTML='';
+  const li=(a,b,cls)=>{const x=document.createElement('li');if(cls) x.className=cls;x.innerHTML='<span></span><span></span>';x.children[0].textContent=a;x.children[1].textContent=b;ul.appendChild(x)};
+  if(!r.cats.length){li('Indiquez au moins un montant.','');$('rSave').textContent='Enregistrer';return}
+  if(!r.ok){li('Les remises dépassent le total des articles.','');return}
+  for(const c of r.cats) li(`${CATS[c].label} (${POSTES[CATS[c].poste].label})`,eur.format(r.res[c])+(r.R?`  (${eur.format(r.by[c])})`:''));
+  li(r.R?`Payé (articles ${eur.format(r.S)}, remises −${eur.format(r.R)})`:'Payé',eur.format(r.paid),'tot');
+  $('rSave').textContent=`Enregistrer ${r.cats.length} dépense${r.cats.length>1?'s':''}`;
+}
+$('rRemise').addEventListener('input',renderRepartir);
+$('rAdd').addEventListener('click',()=>{const used=new Set(repLines.map(l=>l.cat));repLines.push({cat:REP_CATS.find(c=>!used.has(c))||'drive',v:''});drawRepLines()});
+$('rSave').addEventListener('click',()=>{
+  const r=repCompute(),date=$('rDate').value;
+  if(!r.ok){toast('Vérifiez les montants');return}
+  if(!date){toast('Indiquez une date');return}
+  const note=$('rNote').value.trim()+(r.R?` (remise répartie, commande ${fmtNum(r.paid.toFixed(2))} €)`:'');
+  for(const c of r.cats) state.entries.push({id:uid(),date,cat:c,amount:r.res[c],note:note.trim(),createdAt:Date.now()});
+  save();toast(`${r.cats.length} dépense${r.cats.length>1?'s':''} enregistrée${r.cats.length>1?'s':''}`);
+  resetRepartir();
+});
+
+/* ---------- Facture Raphaëlle ---------- */
+function fillFacture(){
+  const sel=$('fMonth');sel.innerHTML='';
+  for(let i=0;i<14;i++){const m=shiftMonth(nowYm(),-i),o=document.createElement('option');o.value=m;o.textContent=monthLabel(m);sel.appendChild(o)}
+  sel.value=lastDone();loadFacture();
+}
+function loadFacture(){
+  const f=state.settings.fille[$('fMonth').value]||{};
+  $('fAmt').value=f.montant!=null?fmtNum(f.montant.toFixed(2)):'';$('fRepas').value=f.repas??'';
+  updateFactureHint();
+}
+function updateFactureHint(){
+  const m=$('fMonth').value,f=state.settings.fille[m],cal=monthCal(m),parts=[];
+  if(f&&f.montant) parts.push(`Déjà saisie : ${eur.format(f.montant)} pour ${f.repas||0} repas. Enregistrer la remplace.`);
+  if(cal&&cal.repas) parts.push(`Repas attendus d'après le calendrier : ${cal.repas}.`);
+  $('fHint').textContent=parts.join(' ');
+}
+$('fMonth').addEventListener('change',loadFacture);
+$('fSave').addEventListener('click',()=>{
+  const m=$('fMonth').value,a=parseAmount($('fAmt').value),r=parseInt($('fRepas').value,10);
+  if(!(a>=0)){toast('Indiquez le total');return}
+  state.settings.fille[m]={montant:a,repas:r>=0?r:0};save();updateFactureHint();
+  toast(`Facture de ${monthLabel(m)} enregistrée`+(r>0?` : ${eur.format(a/r)} par repas`:''));
+});
+
+/* ---------- Lignes de dépense et modification ---------- */
+function entryRow(e,showDate){
+  const c=CATS[e.cat]||{label:e.cat};
+  const row=document.createElement('button');row.className='entry';row.type='button';
+  row.innerHTML=`<i class="dot" style="background:${colorVar(e.cat)}"></i><span class="what"><span></span><small></small></span><span class="amt"></span><span class="chev">›</span>`;
+  row.querySelector('.what span').textContent=c.label;
+  const sm=[showDate?new Date(e.date+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'',e.note||''].filter(Boolean).join(' · ');
+  if(sm) row.querySelector('small').textContent=sm; else row.querySelector('small').remove();
+  row.querySelector('.amt').textContent=eur.format(e.amount);
+  row.setAttribute('aria-label',`${c.label}, ${eur.format(e.amount)}${e.note?', '+e.note:''}, modifier`);
+  row.addEventListener('click',()=>openEdit(e.id));
+  return row;
+}
+function renderEntries(box,items){
+  let day=null,sec=null;
+  for(const e of items.sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0))){
+    if(e.date!==day){day=e.date;sec=document.createElement('div');sec.className='day';const h=document.createElement('h3');h.textContent=dayLabel(day);sec.appendChild(h);box.appendChild(sec)}
+    sec.appendChild(entryRow(e));
+  }
+}
+let editId=null;
+function openEdit(id){
+  const e=state.entries.find(x=>x.id===id);if(!e) return;
+  editId=id;
+  const sel=$('eCat');sel.innerHTML='';
+  for(const p of SAISIE_POSTES){const og=document.createElement('optgroup');og.label=POSTES[p].label;for(const c of POSTES[p].cats){const o=document.createElement('option');o.value=c;o.textContent=CATS[c].label;og.appendChild(o)}sel.appendChild(og)}
+  sel.value=e.cat;$('eAmt').value=fmtNum(e.amount.toFixed(2));$('eDate').value=e.date;$('eNote').value=e.note||'';
+  $('editBack').hidden=false;
+}
+const closeEdit=()=>{$('editBack').hidden=true;editId=null};
+$('eCancel').onclick=closeEdit;
+$('editBack').addEventListener('click',ev=>{if(ev.target===$('editBack')) closeEdit()});
+$('eSave').addEventListener('click',()=>{
+  const e=state.entries.find(x=>x.id===editId);if(!e) return closeEdit();
+  const cat=$('eCat').value,amount=parseAmount($('eAmt').value),date=$('eDate').value;
+  if(!(amount>0)&&!(cat==='midi'&&amount===0)){toast('Montant invalide');return}
+  if(!date){toast('Indiquez une date');return}
+  if(e.cat==='midi'&&(e.date!==date||cat!=='midi')) delete state.settings.days[e.date];
+  if(cat==='midi'){state.entries=state.entries.filter(x=>!(x.cat==='midi'&&x.date===date&&x.id!==e.id));state.settings.days[date]='cantine'}
+  Object.assign(e,{cat,amount,date,note:$('eNote').value.trim()});
+  save();closeEdit();render();toast('Dépense modifiée');
+});
+$('eDel').addEventListener('click',()=>{
+  const e=state.entries.find(x=>x.id===editId);if(!e) return closeEdit();
+  if(!confirm(`Supprimer ${CATS[e.cat]?.label||e.cat} ${eur.format(e.amount)} ?`)) return;
+  state.entries=state.entries.filter(x=>x.id!==e.id);
+  if(e.cat==='midi') delete state.settings.days[e.date];
+  save();closeEdit();render();toast('Dépense supprimée');
+});
+
+/* ---------- Carré générique (Courses, Maison et beauté, Chat) ---------- */
+function setTabs(nav,cur){nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===cur?'true':'false'))}
+function renderPoste(){
+  const p=state.poste,P=POSTES[p],a=posteAvg(p);
+  $('pBadge').outerHTML=badge(p).replace('class="badge"','class="badge" id="pBadge"');
+  $('pTitle').textContent=P.label;
+  $('pSub').textContent=a?`${eur.format(a.avg)} par mois en moyenne, sur ${a.n} mois terminé${a.n>1?'s':''}`:'La moyenne apparaîtra après un premier mois terminé.';
+  setTabs($('pTabs'),state.ptab);$('p-hist').hidden=state.ptab!=='hist';$('p-bilan').hidden=state.ptab!=='bilan';
+  // historique
+  const m=state.pmonth[p]||nowYm();
+  $('pMonth').textContent=monthLabel(m);
+  const first=posteFirst(p);$('pPrev').disabled=!first||m<=first;$('pNext').disabled=m>=nowYm();
+  const items=state.entries.filter(e=>P.cats.includes(e.cat)&&e.date.startsWith(m));
+  const o=posteMonth(p,m),t=tot(o);
+  $('pTotal').textContent=eur.format(t);
+  $('pCount').textContent=items.length?`${items.length} dépense${items.length>1?'s':''}`:'Aucune dépense ce mois-ci';
+  const bar=$('pBar'),lg=$('pLegend');bar.innerHTML='';lg.innerHTML='';bar.hidden=!t;
+  for(const c of P.cats){
+    const v=o[c];if(!v) continue;
+    const s=document.createElement('span');s.style.width=(v/t*100)+'%';s.style.background=colorVar(c);bar.appendChild(s);
+    const li=document.createElement('li');li.innerHTML=`<span class="lbl"><i class="dot" style="background:${colorVar(c)}"></i><span></span></span><span class="amt"></span>`;
+    li.querySelector('.lbl span').textContent=CATS[c].label;li.querySelector('.amt').textContent=eur.format(v)+'  ('+Math.round(v/t*100)+' %)';lg.appendChild(li);
+  }
+  const box=$('pList');box.innerHTML='';
+  if(!items.length) box.innerHTML='<p class="empty-msg">Rien ce mois-ci.</p>'; else renderEntries(box,items);
+  // bilan
+  const st=$('pStats');st.innerHTML='';
+  if(!a) st.innerHTML='<p class="empty-msg stat wide">Pas encore de mois terminé.</p>';
+  else{
+    addStat(st,eur.format(a.avg),`Moyenne par mois, sur ${a.n} mois terminé${a.n>1?'s':''} (${a.n>1?monthLabel(a.first)+' à '+monthLabel(a.last):monthLabel(a.first)}${a.excl?', '+a.excl+' exclu'+(a.excl>1?'s':''):''})`,true);
+    for(const c of P.cats) addStat(st,eur.format(a.parts[c]||0),`${CATS[c].label} / mois, soit ${eur0.format((a.parts[c]||0)*12)} / an`);
+    if(P.cats.length%2) st.lastChild.classList.add('wide');
+    addStat(st,eur.format(a.avg*12),'Projection sur une année',true);
+  }
+  const ul=$('pMonths');ul.innerHTML='';
+  for(const mm of monthsFrom(first,nowYm()).reverse()){const oo=posteMonth(p,mm);monthRow(ul,mm,tot(oo),P.cats.map(c=>`${CATS[c].label} ${eur.format(oo[c])}`).join(', '),p)}
+  startPicker($('pFrom'),p);
+}
+$('pTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;state.ptab=b.dataset.t;renderPoste()});
+$('pPrev').onclick=()=>{state.pmonth[state.poste]=shiftMonth(state.pmonth[state.poste]||nowYm(),-1);renderPoste()};
+$('pNext').onclick=()=>{state.pmonth[state.poste]=shiftMonth(state.pmonth[state.poste]||nowYm(),1);renderPoste()};
+
+/* ---------- Midis ---------- */
+function renderMidisView(){
+  const a=posteAvg('midis');
+  $('mBadge').outerHTML=badge('midis').replace('class="badge"','class="badge" id="mBadge"');
+  $('mSub').textContent=a?`${eur.format(a.avg)} par mois en moyenne pour vous deux, sur ${a.n} mois terminé${a.n>1?'s':''}`:'La moyenne apparaîtra après un premier mois terminé.';
+  setTabs($('mTabs'),state.mtab);
+  for(const t of ['moi','fille','bilan']) $('m-'+t).hidden=t!==state.mtab;
+  if(state.mtab==='moi') renderMoi(); else if(state.mtab==='fille') renderFille(); else renderMidisBilan();
+}
+$('mTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;state.mtab=b.dataset.t;renderMidisView()});
+const calState={month:nowYm()};
+function editableMonths(){return [shiftMonth(nowYm(),-1),nowYm()]}
+function renderCal(){
+  const ym=calState.month,[y,m]=ym.split('-').map(Number),n=new Date(y,m,0).getDate(),today=iso(new Date()),ed=editableMonths();
+  $('calTitle').textContent=monthLabel(ym);
+  $('calPrev').disabled=ym<=ed[0];$('calNext').disabled=ym>=ed[1];
+  const box=$('cal');box.innerHTML='';
+  for(const h of ['lun.','mar.','mer.','jeu.','ven.']){const d=document.createElement('div');d.className='h';d.textContent=h;box.appendChild(d)}
+  const first=new Date(y,m-1,1).getDay();
+  const lead=first===0||first===6?0:first-1;
+  for(let i=0;i<lead;i++) box.appendChild(document.createElement('div'));
+  const cnt={cantine:0,midi:0,tele:0,off:0,vide:0};
+  for(let d=1;d<=n;d++){
+    const dt=new Date(y,m-1,d),wd=dt.getDay(),key=iso(dt);
+    if(wd===0||wd===6) continue;
+    if(feries(y).has(key)){const f=document.createElement('div');f.className='ferie';f.innerHTML=`<b>${d}</b>férié`;box.appendChild(f);continue}
+    const st=dayState(key),b=document.createElement('button');
+    b.textContent=d;b.className=(st?'s-'+st:'')+(key>today?' future':'')+(key===today?' today':'');
+    b.setAttribute('aria-label',`${dayLabel(key)}, ${ST_LABEL[st]||'non renseigné'}`);
+    b.addEventListener('click',()=>openSheet(key));
+    box.appendChild(b);
+    if(st) cnt[st]++; else if(key<=today) cnt.vide++;
+  }
+  const site=cnt.cantine+cnt.midi;
+  $('calCount').textContent=`${site} jour${site>1?'s':''} à Saint-Denis (${cnt.cantine} cantine, ${cnt.midi} sandwich ou resto), ${cnt.tele} télétravail, ${cnt.off} congé ou déplacement`+(cnt.vide?`. ${cnt.vide} jour${cnt.vide>1?'s':''} passé${cnt.vide>1?'s':''} non renseigné${cnt.vide>1?'s':''}.`:'.');
+}
+let sheetDay=null;
+function openSheet(day){
+  sheetDay=day;$('sheetTitle').textContent=dayLabel(day);$('midiBox').hidden=true;
+  const ex=state.entries.find(e=>e.cat==='midi'&&e.date===day);
+  $('midiAmt').value=ex?fmtNum(ex.amount.toFixed(2)):'9,00';$('midiNote').value=ex?.note||'';
+  $('sheetBack').hidden=false;
+}
+function closeSheet(){$('sheetBack').hidden=true;sheetDay=null}
+$('sheetClose').onclick=closeSheet;
+$('sheetBack').addEventListener('click',e=>{if(e.target===$('sheetBack')) closeSheet()});
+document.querySelectorAll('.sheet .opt').forEach(b=>b.addEventListener('click',()=>{
+  const st=b.dataset.s;
+  if(st==='midi'){$('midiBox').hidden=false;$('midiAmt').focus();return}
+  if(setDay(sheetDay,st)){save();closeSheet();render()}
+}));
+$('midiOk').addEventListener('click',()=>{
+  const a=parseAmount($('midiAmt').value);
+  if(!(a>=0)){toast('Montant invalide');return}
+  saveMidi(sheetDay,a,$('midiNote').value.trim());closeSheet();render();toast('Midi enregistré');
+});
+$('calPrev').onclick=()=>{calState.month=shiftMonth(calState.month,-1);renderMoi()};
+$('calNext').onclick=()=>{calState.month=shiftMonth(calState.month,1);renderMoi()};
+function numberInput(value,label,decimal,onChange){
+  const inp=document.createElement('input');
+  inp.className='input';inp.type=decimal?'text':'number';inp.inputMode=decimal?'decimal':'numeric';
+  if(!decimal){inp.min='0';inp.step='1'}
+  inp.setAttribute('aria-label',label);inp.value=value;
+  inp.addEventListener('change',()=>{onChange(inp.value);save();render();toast('Enregistré')});
+  return inp;
+}
+function monthRange(){
+  const keys=[...entriesOf(['recharge','midi']).map(e=>e.date.slice(0,7)),...Object.keys(state.settings.work),...Object.keys(state.settings.fille),...calMonths()].sort();
+  let start=shiftMonth(nowYm(),-5);if(keys[0]&&keys[0]<start) start=keys[0];
+  const out=[];for(let m=nowYm();m>=start;m=shiftMonth(m,-1)) out.push(m);
+  return out;
+}
+function renderMoi(){
+  renderCal();
+  const cs=cardStats(),st=$('cardStats');st.innerHTML='';
+  if(cs.site){
+    const jusqu=cs.D?`, jusqu'au ${new Date(cs.D+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`:'';
+    addStat(st,cs.prix!=null?eur.format(cs.prix):'–',`Prix moyen d'un repas à la cantine (${cs.repas} repas${jusqu})`);
+    addStat(st,cs.parJour!=null?eur.format(cs.parJour):'–',`Coût moyen d'un midi à Saint-Denis (${cs.site} jours${jusqu})`);
+    addStat(st,eur.format(cs.rechargesAll),cs.solde?`Rechargé au total. Solde de ${eur.format(cs.solde.montant)} lu le ${new Date(cs.D+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`:'Rechargé au total (solde non renseigné)',true);
+  }
+  if(!$('solde').matches(':focus')&&!$('soldeDate').matches(':focus')){$('solde').value=cs.solde?fmtNum(cs.solde.montant.toFixed(2)):'';$('soldeDate').value=cs.solde?.date||''}
+  const cm=calState.month;
+  $('mListTitle').textContent='Recharges et midis au travail, '+monthLabel(cm);
+  const box=$('mList');box.innerHTML='';
+  const items=state.entries.filter(e=>['recharge','midi'].includes(e.cat)&&e.date.startsWith(cm));
+  if(!items.length) box.innerHTML='<p class="empty-msg">Aucune ce mois-ci.</p>'; else renderEntries(box,items);
+  const ul=$('midis');if(ul.contains(document.activeElement)) return;
+  ul.innerHTML='';
+  for(const m of monthRange()){
+    const l=lunch(m),cal=monthCal(m),li=document.createElement('li');li.className='g2';
+    li.innerHTML='<div class="m"><span></span><small></small></div>';
+    li.querySelector('.m span').textContent=monthLabel(m);
+    const parts=[];
+    if(l.site){parts.push(`${l.repas} repas cantine, ${l.midiCount} midi${l.midiCount>1?'s':''} au travail (${eur.format(l.midiSum)})`);if(l.recharges) parts.push(`rechargé ${eur.format(l.recharges)}`);if(l.overflow) parts.push('plus de midis au travail que de jours : à vérifier')}
+    else if(l.recharges) parts.push(`rechargé ${eur.format(l.recharges)}`);
+    else if(cal) parts.push(`${cal.ouvres} jours ouvrés`);
+    li.querySelector('small').textContent=parts.join(', ');
+    if(l.calendar){const v=document.createElement('b');v.style.cssText='text-align:center;font-size:1.1rem';v.textContent=l.site;li.appendChild(v)}
+    else li.appendChild(numberInput(state.settings.work[m]?.site??'','Jours à Saint-Denis en '+monthLabel(m),false,v=>{const n=parseInt(v,10);if(n>=0) state.settings.work[m]={site:n}; else delete state.settings.work[m]}));
+    ul.appendChild(li);
+  }
+}
+function saveSolde(){
+  const v=parseAmount($('solde').value);
+  state.settings.solde=v>=0?{montant:v,date:$('soldeDate').value||iso(new Date())}:null;
+  save();render();toast(state.settings.solde?'Solde enregistré':'Solde effacé');
+}
+$('solde').addEventListener('change',saveSolde);
+$('soldeDate').addEventListener('change',()=>{if($('solde').value) saveSolde()});
+function renderFille(){
+  const ul=$('fille');
+  if(!ul.contains(document.activeElement)){
+    ul.innerHTML='';
+    for(const m of monthRange()){
+      const f=state.settings.fille[m]||{},cal=monthCal(m),li=document.createElement('li');li.className='g3';
+      li.innerHTML='<div class="m"><span></span><small></small></div>';
+      li.querySelector('.m span').textContent=monthLabel(m);
+      const parts=[];
+      if(f.montant&&f.repas) parts.push(`${eur.format(f.montant/f.repas)} par repas`);
+      if(cal&&cal.repas){let t=`attendus : ${cal.repas} repas`;if(f.repas&&f.repas!==cal.repas) t+=` (écart ${f.repas-cal.repas>0?'+':''}${f.repas-cal.repas})`;parts.push(t)}
+      li.querySelector('small').textContent=parts.join(', ');
+      const upd=(k,v)=>{const cur={...(state.settings.fille[m]||{})};const x=k==='montant'?parseAmount(v):parseInt(v,10);if(x>=0) cur[k]=x; else delete cur[k];if(cur.montant==null&&cur.repas==null) delete state.settings.fille[m]; else state.settings.fille[m]=cur};
+      li.appendChild(numberInput(f.montant!=null?fmtNum(f.montant.toFixed(2)):'','Facture en '+monthLabel(m),true,v=>upd('montant',v)));
+      li.appendChild(numberInput(f.repas??'','Repas facturés en '+monthLabel(m),false,v=>upd('repas',v)));
+      ul.appendChild(li);
+    }
+  }
+  if(!$('m-fille').contains(document.activeElement)) fillSettings();
+}
+function fillSettings(){
+  $('r-demipension').value=fmtNum(state.settings.rates.demipension);
+  $('demiFrom').value=state.settings.demiFrom||'';
+  const box=$('schoolDays');box.innerHTML='';
+  const sd=new Set(state.settings.schoolDays||DEFAULTS.schoolDays);
+  for(const [n,l] of WD){const lab=document.createElement('label');lab.innerHTML=`<input type="checkbox" value="${n}"${sd.has(n)?' checked':''}>`;lab.append(l);box.appendChild(lab)}
+}
+$('saveRates').addEventListener('click',()=>{
+  const d=parseAmount($('r-demipension').value);
+  if(!(d>=0)){toast('Prix invalide');return}
+  state.settings.rates={...state.settings.rates,demipension:d};
+  state.settings.demiFrom=$('demiFrom').value||'';
+  state.settings.schoolDays=[...$('schoolDays').querySelectorAll('input:checked')].map(i=>+i.value);
+  save();render();toast('Réglages enregistrés');
+});
+function renderMidisBilan(){
+  const a=posteAvg('midis'),st=$('midisStats');st.innerHTML='';
+  if(!a) st.innerHTML='<p class="empty-msg stat wide">Pas encore de mois terminé.</p>';
+  else{
+    const months=monthsFrom(a.first,a.last).filter(m=>counted('midis',m));
+    const moi=(a.parts.recharge||0)+(a.parts.midi||0),raph=a.parts.ecole||0;
+    const rr=months.reduce((s,m)=>s+(state.settings.fille[m]?.repas||0),0),tr=months.reduce((s,m)=>s+(state.settings.fille[m]?.montant||0),0);
+    addStat(st,eur.format(a.avg),`Midis de vous deux par mois, sur ${a.n} mois terminé${a.n>1?'s':''}`,true);
+    addStat(st,eur.format(moi),'Vos midis / mois (recharges et midis au travail)');
+    addStat(st,eur.format(raph),'Midis de Raphaëlle / mois');
+    const cs=cardStats();
+    addStat(st,cs.parJour!=null?eur.format(cs.parJour):'–','Votre coût moyen d\'un midi à Saint-Denis');
+    addStat(st,rr?eur.format(tr/rr):'–',`Prix moyen d'un repas de Raphaëlle (${rr} repas)`);
+    addStat(st,eur.format(a.avg*12),'Projection sur une année',true);
+  }
+  const ul=$('midisMonths');ul.innerHTML='';
+  for(const m of monthsFrom(posteFirst('midis'),nowYm()).reverse()){const o=posteMonth('midis',m),moi=o.recharge+o.midi;monthRow(ul,m,tot(o),`Vous ${eur.format(moi)}, Raphaëlle ${eur.format(o.ecole)}`,'midis')}
+  startPicker($('mFrom'),'midis');
+}
+
+/* ---------- Bientôt ---------- */
+function renderSoon(){
+  const p=state.soon;
+  $('sBadge').outerHTML=badge(p).replace('class="badge"','class="badge" id="sBadge"');
+  $('sTitle').textContent=POSTES[p].label;$('sTxt').textContent=POSTES[p].soon;
+}
+
+/* ---------- Export, import ---------- */
+function renderExport(){
+  $('eBadge').outerHTML=badge('export').replace('class="badge"','class="badge" id="eBadge"');
+  const d=state.settings.lastExport;
+  $('eSub').textContent=(d?'Dernière sauvegarde le '+new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'Aucune sauvegarde exportée pour l\'instant')+`. ${state.entries.length} dépense${state.entries.length>1?'s':''} enregistrée${state.entries.length>1?'s':''}.`;
+}
+function download(name,content,type){
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+$('exportBtn').addEventListener('click',()=>{
+  state.settings.lastExport=iso(new Date());save();
+  download('sauvegarde-budget-'+iso(new Date())+'.json',JSON.stringify({app:'mon-budget',version:1,exported:new Date().toISOString(),entries:state.entries,settings:state.settings},null,1),'application/json');
+  render();
+});
+$('csvBtn').addEventListener('click',()=>{
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const rows=[['date','poste','categorie','montant','jours','tarif','note']];
+  for(const e of [...state.entries].sort((a,b)=>a.date.localeCompare(b.date))) rows.push([e.date,POSTES[CATS[e.cat]?.poste]?.label||'',(CATS[e.cat]||{label:e.cat}).label,fmtNum(e.amount.toFixed(2)),'','',e.note||'']);
+  for(const [ym,w] of Object.entries(state.settings.work).sort()) rows.push([ym+'-01','Midis','Jours à Saint-Denis','0',w.site||0,'','']);
+  for(const [ym,f] of Object.entries(state.settings.fille).sort()) rows.push([ym+'-01','Midis','Cantine Raphaëlle',fmtNum((f.montant||0).toFixed(2)),f.repas||0,'','']);
+  for(const [d,v] of Object.entries(state.settings.days).sort()) rows.push([d,'Midis','Planning midi','0','','',v]);
+  if(state.settings.solde) rows.push([state.settings.solde.date,'Midis','Solde carte cantine',fmtNum(state.settings.solde.montant.toFixed(2)),'','','']);
+  download('depenses-budget-'+iso(new Date())+'.csv','\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n'),'text/csv;charset=utf-8');
+});
+$('restoreBtn').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',async ev=>{
+  const file=ev.target.files[0];if(!file) return;
+  try{
+    const j=JSON.parse(await file.text());
+    if(j.app!=='mon-budget'||!Array.isArray(j.entries)){toast('Ce fichier n\'est pas une sauvegarde de Mon budget');return}
+    if(state.entries.length&&!confirm(`Remplacer toutes les données actuelles par la sauvegarde du ${new Date(j.exported).toLocaleDateString('fr-FR')} (${j.entries.length} dépenses) ?`)) return;
+    state.entries=j.entries;state.settings=mergeSettings(j.settings||{});save();render();toast('Sauvegarde restaurée');
+  }catch(_){toast('Fichier illisible')}
+  ev.target.value='';
+});
+function parseCSV(text){
+  text=text.replace(/^\ufeff/,'');
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"') q=true;
+    else if(ch===';'){row.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n') i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=ch;
+  }
+  if(f||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+const keyOf=e=>e.date+'|'+e.cat+'|'+Number(e.amount).toFixed(2);
+function catFrom(v){
+  const t=String(v||'').trim().toLowerCase();
+  if(CAT_ALIASES[t]) return CAT_ALIASES[t];
+  const c=Object.entries(CATS).find(([id,c])=>id!=='ecole'&&(id===t||c.label.toLowerCase()===t));
+  return c?c[0]:null;
+}
+function importAlimCSV(text){
+  const rows=parseCSV(text);
+  const head=(rows[0]||[]).map(h=>h.trim().toLowerCase()),col=n=>head.indexOf(n);
+  if(col('date')<0||col('categorie')<0||col('montant')<0) return null;
+  const cell=(r,n)=>col(n)>=0?(r[col(n)]||'').trim():'';
+  const seen=new Set(state.entries.map(keyOf)),touchedFille=new Set(),hadFille=new Set(Object.keys(state.settings.fille)),hadWork=new Set(Object.keys(state.settings.work));
+  let added=0,skipped=0,other=0;
+  for(const r of rows.slice(1)){
+    const date=cell(r,'date'),catTxt=cell(r,'categorie').toLowerCase(),ym=date.slice(0,7);
+    if(!/^\d{4}-\d{2}/.test(date)){skipped++;continue}
+    if(catTxt==='planning midi'){const v=cell(r,'note');if(['cantine','tele','off'].includes(v)&&!state.settings.days[date]) state.settings.days[date]=v;other++;continue}
+    if(catTxt==='solde carte cantine'){const nd={montant:parseAmount(cell(r,'montant'))||0,date};if(!state.settings.solde||state.settings.solde.date<=date) state.settings.solde=nd;other++;continue}
+    if(hadWork.has(ym)&&['jours sur site','jours à saint-denis','repas cantine'].includes(catTxt)){skipped++;continue}
+    if(catTxt==='jours sur site'||catTxt==='jours à saint-denis'){state.settings.work[ym]={site:parseInt(cell(r,'jours'),10)||0};other++;continue}
+    if(catTxt==='repas cantine'){state.settings.work[ym]={site:parseInt(cell(r,'note'),10)||0};other++;continue}
+    if(['cantine raphaëlle','midi raphaëlle','repas école de ma fille'].includes(catTxt)){
+      if(hadFille.has(ym)){skipped++;continue}
+      const mt=parseAmount(cell(r,'montant'))||0;
+      const rp=parseInt(cell(r,'jours'),10)||parseInt((cell(r,'note').match(/(\d+)\s*(j|repas)/)||[])[1]||'0',10);
+      const prev=touchedFille.has(ym)?state.settings.fille[ym]:{montant:0,repas:0};
+      state.settings.fille[ym]={montant:round2(prev.montant+mt),repas:prev.repas+rp};
+      touchedFille.add(ym);other++;continue;
+    }
+    let cat=catFrom(catTxt);const amount=parseAmount(cell(r,'montant'));
+    if(catTxt==='ma cantine'&&isRechargeNote(cell(r,'note'))) cat='recharge';
+    if(catTxt==='cantine') cat=isRechargeNote(cell(r,'note'))?'recharge':'midi';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!cat||!(amount>0||(cat==='midi'&&amount===0))){skipped++;continue}
+    const e={date,cat,amount,note:cell(r,'note')};
+    if(seen.has(keyOf(e))){skipped++;continue}
+    seen.add(keyOf(e));
+    state.entries.push({...e,id:uid(),createdAt:0});added++;
+  }
+  return {added,skipped,other};
+}
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async ev=>{
+  const file=ev.target.files[0];if(!file) return;
+  try{
+    const r=importAlimCSV(await file.text());
+    if(!r){toast('Fichier non reconnu : colonnes date, categorie, montant attendues');return}
+    save();render();
+    toast(`${r.added} dépense${r.added>1?'s':''} importée${r.added>1?'s':''}`+(r.other?`, ${r.other} ligne${r.other>1?'s':''} midis et factures`:'')+(r.skipped?`, ${r.skipped} déjà présente${r.skipped>1?'s':''} ou ignorée${r.skipped>1?'s':''}`:''));
+  }catch(_){toast('Import impossible')}
+  ev.target.value='';
+});
+$('clearBtn').addEventListener('click',()=>{
+  if(!state.entries.length&&!Object.keys(state.settings.fille).length&&!Object.keys(state.settings.days).length){toast('Rien à effacer');return}
+  if(!confirm('Tout effacer : dépenses, calendrier des midis, solde de carte et factures de Raphaëlle ? Exportez une sauvegarde avant. Les réglages sont conservés.')) return;
+  state.entries=[];Object.assign(state.settings,{work:{},fille:{},solde:null,days:{}});
+  save();render();toast('Données effacées');
+});
+
+/* ---------- Démarrage ---------- */
+$('date').value=iso(new Date());
+load();route();loadVacances();
+</script>
+</body>
+</html>

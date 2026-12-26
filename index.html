@@ -20,7 +20,7 @@
   --c-drive:#3E6B4F; --c-magasin:#C08A2E; --c-autre:#7A5236; --c-livraison:#B8325A; --c-midi:#D46A3C; --c-recharge:#378ADD; --c-ecole:#7B5BA6; --c-entretien:#2E8C86; --c-hygiene:#3B93BF; --c-beaute:#B85F95; --c-chatfood:#BA7517; --c-litiere:#7D8C99;
   --d-cantine:#378ADD; --d-midi:#D46A3C; --d-tele:#E3B341; --d-off:#9AA39D;
   --c-moi:#C4466F; --c-raph:#7B5BA6; --c-fuel:#C08A2E; --c-maint:#2E78C7; --c-other:#4F8C5F; --late:#C0392B; --soon:#B7791F; --ok:#2F8F55;
-  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:light; box-sizing:border-box;
 }
 @media (prefers-color-scheme:dark){
@@ -34,14 +34,15 @@
 }
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;line-height:1.45;font-size:16px}
-main{max-width:560px;margin:0 auto;padding:14px 16px 56px}
+main{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 56px}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--p-midis);outline-offset:2px;border-radius:6px}
 [hidden]{display:none!important}
 
 /* en-têtes */
-.top{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 6px}
-.back{border:0;background:none;color:var(--muted);font-weight:500;padding:10px 8px 10px 0;cursor:pointer;font-size:1rem}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;margin:-14px -16px 10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 20px 0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:700;font-size:1.05rem;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.back:active{filter:brightness(.94)}
 h1{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin:0 0 4px;line-height:1.15}
 .sub{color:var(--muted);margin:0 0 18px;font-size:.92rem}
 .badge{flex:none;display:inline-flex;align-items:center;justify-content:center;width:54px;height:36px;border-radius:10px}
@@ -139,7 +140,7 @@ select.input{-webkit-appearance:none;appearance:none;padding-right:34px;backgrou
 .stat span{color:var(--muted);font-size:.88rem}
 .mlist{list-style:none;margin:0;padding:0}
 .mlist .hm{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-bottom:1px solid var(--line);padding:10px 2px}
-.mlist .m{text-transform:capitalize;font-weight:500}
+.mlist .m{font-weight:500}
 .mlist small{grid-column:1/-1;color:var(--muted)}
 .mlist .v{font-weight:700}
 .mlist .cur{opacity:.55}
@@ -208,10 +209,18 @@ summary{cursor:pointer;font-weight:500;padding:6px 0}
 .chart svg text{font-size:10px;fill:var(--muted)}
 .clegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}.clegend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}
 .tbl{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
-.tbl th,.tbl td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th,.tbl td{white-space:nowrap;padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:normal}
 .tbl th{color:var(--muted);font-weight:500;font-size:.82rem}
 .tile .warn{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.22);font-size:.78rem;font-weight:700}
 textarea.input{min-height:80px;resize:vertical}
+
+.leg{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 10px;align-items:center;font-size:.94rem;margin:12px 0 14px}
+.leg .pct{color:var(--muted);text-align:right;min-width:3em}.leg .val{font-weight:700;text-align:right}
+.leg .sub{color:var(--muted);font-size:.86rem}
+.mlist .gbar{grid-column:1/-1;display:flex;height:8px;border-radius:3px;overflow:hidden;gap:1px;margin-top:4px}
+.tbl td.up{color:var(--late)}.tbl td.down{color:var(--ok)}
+.tbl tr.alim td{color:var(--muted);font-size:.86rem}
+.tbl tr.tt td{font-weight:800}
 
 /* feuilles */
 .sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
@@ -513,6 +522,42 @@ textarea.input{min-height:80px;resize:vertical}
   <input type="file" id="restoreFile" accept=".json,application/json,text/plain" hidden>
 </section>
 
+<!-- ============ BILAN GÉNÉRAL ============ -->
+<section id="v-synthese" hidden>
+  <div class="top"><button class="back" data-go="">‹ Accueil</button></div>
+  <div class="title-row"><span class="badge" id="gBadge"></span><h1>Bilan</h1></div>
+  <p class="sub">Tous les postes réunis.</p>
+  <nav class="tabs" role="tablist" id="gTabs">
+    <button role="tab" data-t="vue" aria-selected="true">Moyennes</button>
+    <button role="tab" data-t="annee" aria-selected="false">Par année</button>
+    <button role="tab" data-t="postes" aria-selected="false">Par poste</button>
+  </nav>
+  <div id="g-vue">
+    <p class="total-sub" style="margin:0">Budget moyen par mois</p>
+    <div class="total" id="gTotal"></div>
+    <p class="total-sub" id="gYear"></p>
+    <div class="bar" id="gBar" style="height:18px"></div>
+    <div id="gLegend"></div>
+    <p class="hint">Chaque poste est moyenné sur sa propre période (réglable dans son Bilan). La voiture lisse l'entretien et l'assurance sur 24 mois.</p>
+    <h2 class="section-title">Dépensé mois par mois</h2>
+    <p class="hint" style="margin:0 0 6px">Montants réels, sans lissage : un mois avec une révision ou une assurance paraît plus cher.</p>
+    <ul class="mlist" id="gMonths"></ul>
+  </div>
+  <div id="g-annee" hidden>
+    <div class="row">
+      <div><label class="field-label" for="gYa">Année</label><select class="input" id="gYa"></select></div>
+      <div><label class="field-label" for="gYb">Comparée à</label><select class="input" id="gYb"></select></div>
+    </div>
+    <div id="gCompare"></div>
+    <h2 class="section-title">Toutes les années</h2>
+    <div id="gYears"></div>
+  </div>
+  <div id="g-postes" hidden>
+    <p class="hint">Le bilan détaillé de chaque poste.</p>
+    <div class="tiles" id="gPostes"></div>
+  </div>
+</section>
+
 <!-- ============ BIENTÔT ============ -->
 <section id="v-soon" hidden>
   <div class="top"><button class="back" data-go="">‹ Accueil</button></div>
@@ -621,11 +666,12 @@ const colorVar=id=>`var(--c-${id})`;
 const round2=v=>Math.round(v*100)/100;
 const uid=()=>'e'+Date.now()+Math.random().toString(36).slice(2,7);
 
-const state={entries:[],clothes:[],car:null,vtab:'Moi',vyear:new Date().getFullYear(),ctab:'hist',cfilter:'',ccatYear:'',settings:structuredClone(DEFAULTS),view:'',poste:'courses',ptab:'hist',mtab:'moi',pmonth:{},dposte:'courses',dcat:'drive'};
+const state={gtab:'vue',gya:'',gyb:'',entries:[],clothes:[],car:null,vtab:'Moi',vyear:new Date().getFullYear(),ctab:'hist',cfilter:'',ccatYear:'',settings:structuredClone(DEFAULTS),view:'',poste:'courses',ptab:'hist',mtab:'moi',pmonth:{},dposte:'courses',dcat:'drive'};
 
 function ymOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function iso(d){return ymOf(d)+'-'+String(d.getDate()).padStart(2,'0')}
 function monthLabel(ym){const [y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}
+const capFirst=t=>t.charAt(0).toUpperCase()+t.slice(1);
 function shiftMonth(ym,n){const [y,m]=ym.split('-').map(Number);return ymOf(new Date(y,m-1+n,1))}
 function parseAmount(s){const v=parseFloat(String(s??'').replace(/\s/g,'').replace(',','.'));return isFinite(v)?round2(v):NaN}
 function fmtNum(v){return String(v).replace('.',',')}
@@ -775,7 +821,7 @@ function monthRow(ul,m,v,detail,p){
   const li=document.createElement('li'),cur=m>=nowYm(),before=m<startOf(p),ex=isExcl(p,m);
   const d=document.createElement(cur||before?'div':'button');d.className='hm'+(cur||before||ex?' cur':'');
   d.innerHTML='<span class="m"></span><span class="v"></span><small></small>';
-  d.querySelector('.m').textContent=monthLabel(m)+(cur?' (en cours)':before?' (avant le début)':ex?' (exclu)':'');
+  d.querySelector('.m').textContent=capFirst(monthLabel(m))+(cur?' (en cours)':before?' (avant le début)':ex?' (exclu)':'');
   d.querySelector('.v').textContent=eur.format(v);d.querySelector('small').textContent=detail;
   if(ex) d.querySelector('.v').style.textDecoration='line-through';
   if(!cur&&!before){d.type='button';d.addEventListener('click',()=>{
@@ -795,13 +841,13 @@ function startPicker(box,p){
 }
 
 /* ---------- Navigation ---------- */
-const VIEWS=['home','saisir','depense','repartir','facture','plein','poste','midis','vetements','voiture','export','soon'];
+const VIEWS=['home','saisir','depense','repartir','facture','plein','poste','midis','vetements','voiture','export','synthese','soon'];
 function route(){
   const h=decodeURIComponent(location.hash.replace(/^#/,''));
   let v='home';
   if(['saisir','depense','repartir','facture','plein','midis','vetements','voiture','export'].includes(h)) v=h;
   else if(['courses','maison','chat'].includes(h)){v='poste';if(state.poste!==h){state.poste=h;state.ptab='hist'}}
-  else if(h==='bilan'){v='soon';state.soon=h}
+  else if(h==='bilan') v='synthese';
   state.view=v;
   for(const x of VIEWS) $('v-'+x).hidden=x!==v;
   if(v==='depense'){$('amount').value='';$('note').value='';if(!$('date').value) $('date').value=iso(new Date());state.formFor=null}
@@ -823,6 +869,7 @@ function render(){
   else if(v==='facture') updateFactureHint();
   else if(v==='plein') $('pleinSub').textContent=`${state.car.vehicle.name||'Voiture'} : dernier kilométrage connu ${currentKm()?nf(currentKm())+' km':'non renseigné'}.`;
   else if(v==='vetements') renderVetements();
+  else if(v==='synthese') renderSynthese();
   else if(v==='voiture') renderVoiture();
   else if(v==='poste') renderPoste();
   else if(v==='midis') renderMidisView();
@@ -838,7 +885,7 @@ function renderHome(){
     let v;
     if(P.cats){const a=posteAvg(p);v=a?`<strong>${eur0.format(a.avg)}</strong> / mois`:(posteFirst(p)?'Pas encore de mois terminé':'Aucune dépense')}
     else if(p==='export'){const d=state.settings.lastExport;v=d?'Dernière sauvegarde le '+new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'Jamais sauvegardé'}
-    else v='Étape 3';
+    else if(p==='bilan'){const g=globalAvg();v=g.total?`<strong>${eur0.format(g.total)}</strong> / mois`:'Pas encore de données'}
     if(p==='voiture'){const n=state.car.schedules.filter(s=>['late','soon'].includes(schedStatus(s).st)).length;if(n) v+=`<span class="warn">${n} échéance${n>1?'s':''} à prévoir</span>`}
     b.style.background=`var(--p-${p})`;
     b.innerHTML=picto(p)+`<b>${P.label}</b><span class="v">${v}</span>`;
@@ -1686,6 +1733,95 @@ function openForm(kind,item){
 }
 function closeForm(){$('formBack').hidden=true;$('formBox').innerHTML=''}
 $('formBack').addEventListener('click',e=>{if(e.target===$('formBack')) closeForm()});
+
+/* ================= BILAN GÉNÉRAL ================= */
+const BUDGET_POSTES=['courses','midis','maison','chat','vetements','voiture'];
+function globalAvg(){
+  const per={};let total=0;
+  for(const p of BUDGET_POSTES){const a=posteAvg(p);per[p]=a?a.avg:null;if(a) total+=a.avg}
+  return {per,total};
+}
+const monthTotal=m=>{const o={};for(const p of BUDGET_POSTES) o[p]=tot(posteMonth(p,m));return o};
+function yearTotals(y){const o={};for(const p of BUDGET_POSTES) o[p]=0;for(let i=1;i<=12;i++){const m=y+'-'+String(i).padStart(2,'0');if(m>nowYm()) break;const t=monthTotal(m);for(const p of BUDGET_POSTES) o[p]+=t[p]}for(const p in o) o[p]=round2(o[p]);return o}
+function allYears(){
+  const ds=[...state.entries.map(e=>e.date),...Object.keys(state.settings.fille).filter(m=>state.settings.fille[m].montant).map(m=>m+'-01'),...state.clothes.filter(clothesBudget).map(d=>d.date),...state.car.fuels.map(f=>f.date),...state.car.expenses.filter(e=>e.cat!==ACHAT).map(e=>e.date)].filter(Boolean);
+  return [...new Set(ds.map(d=>d.slice(0,4)))].sort();
+}
+function coverage(p,y){const f=posteFirst(p);if(!f) return 0;const st=f>y+'-01'?f:y+'-01',en=nowYm()<y+'-12'?nowYm():y+'-12';return st>en?0:monthsFrom(st,en).length}
+const pctTxt=v=>v>0&&v<1?'< 1 %':Math.round(v)+' %';
+function renderSynthese(){
+  $('gBadge').outerHTML=badge('bilan').replace('class="badge"','class="badge" id="gBadge"');
+  setTabs($('gTabs'),state.gtab);for(const t of ['vue','annee','postes']) $('g-'+t).hidden=t!==state.gtab;
+  if(state.gtab==='vue'){
+    const g=globalAvg(),T=g.total;
+    $('gTotal').textContent=eur.format(T);
+    $('gYear').textContent=T?`soit environ ${eur0.format(T*12)} par an`:'Pas encore de mois terminé.';
+    const bar=$('gBar');bar.innerHTML='';
+    const lg=$('gLegend');lg.innerHTML='';const box=document.createElement('div');box.className='leg';
+    for(const p of BUDGET_POSTES){
+      const v=g.per[p];
+      if(v){const sp=document.createElement('span');sp.style.width=(v/T*100)+'%';sp.style.background=`var(--p-${p})`;sp.title=POSTES[p].label;bar.appendChild(sp)}
+      box.insertAdjacentHTML('beforeend',`<i class="dot" style="background:var(--p-${p})"></i><span>${POSTES[p].label}</span><span class="pct">${v?pctTxt(v/T*100):'–'}</span><span class="val">${v!=null?eur0.format(v):'–'}</span>`);
+      if(p==='midis'){const al=(g.per.courses||0)+(g.per.midis||0);box.insertAdjacentHTML('beforeend',`<span></span><span class="sub">dont alimentation (courses et midis)</span><span class="pct sub">${T?pctTxt(al/T*100):''}</span><span class="val sub">${eur0.format(al)}</span>`)}
+    }
+    lg.appendChild(box);
+    bar.setAttribute('aria-label',BUDGET_POSTES.filter(p=>g.per[p]).map(p=>`${POSTES[p].label} ${Math.round(g.per[p]/T*100)} %`).join(', '));
+    const ul=$('gMonths');ul.innerHTML='';
+    for(let i=0;i<12;i++){
+      const m=shiftMonth(nowYm(),-i),t=monthTotal(m),sum=BUDGET_POSTES.reduce((a,p)=>a+t[p],0);
+      const li=document.createElement('li'),d=document.createElement('div');d.className='hm'+(i===0?' cur':'');
+      d.innerHTML='<span class="m"></span><span class="v"></span><div class="gbar"></div><small></small>';
+      d.querySelector('.m').textContent=capFirst(monthLabel(m))+(i===0?' (en cours)':'');d.querySelector('.v').textContent=eur.format(sum);
+      const gb=d.querySelector('.gbar');for(const p of BUDGET_POSTES) if(t[p]>0){const sp=document.createElement('span');sp.style.width=(t[p]/sum*100)+'%';sp.style.background=`var(--p-${p})`;gb.appendChild(sp)}
+      d.querySelector('small').textContent=BUDGET_POSTES.filter(p=>t[p]).map(p=>`${POSTES[p].label} ${eur0.format(t[p])}`).join(', ')||'Rien de saisi';
+      li.appendChild(d);ul.appendChild(li);
+    }
+  }else if(state.gtab==='annee'){
+    const ys=allYears();
+    if(!ys.length){$('gCompare').innerHTML='<p class="empty-msg">Pas encore de données.</p>';$('gYears').innerHTML='';return}
+    const cy=String(new Date().getFullYear());
+    if(!state.gya||!ys.includes(state.gya)) state.gya=ys.includes(cy)?cy:ys[ys.length-1];
+    if(!state.gyb||!ys.includes(state.gyb)) state.gyb=ys[Math.max(0,ys.indexOf(state.gya)-1)];
+    const opts=ys.slice().reverse().map(y=>`<option>${y}</option>`).join('');
+    $('gYa').innerHTML=opts;$('gYb').innerHTML=opts;$('gYa').value=state.gya;$('gYb').value=state.gyb;
+    const A=yearTotals(state.gya),B=yearTotals(state.gyb),ya=state.gya,yb=state.gyb;
+    const cell=(a,b,ok=true)=>{if(!a||!b||!ok) return '<td>–</td>';const d=(a-b)/b*100;return `<td class="${d>0?'up':'down'}">${d>0?'+':''}${Math.round(d)} %</td>`};
+    let rows='',sa=0,sb=0,ca=0,cb=0;
+    const cov={},partial=[];
+    const amt=(v,p,y)=>{if(!v) return '–';const c=coverage(p,y),full=y===cy?monthsFrom(y+'-01',nowYm()).length:12;return eur0.format(v)+(c<full?`<br><small style="color:var(--muted)">${c} mois</small>`:'')};
+    for(const p of BUDGET_POSTES){
+      const ok=coverage(p,ya)===coverage(p,yb)||(coverage(p,ya)>=11&&coverage(p,yb)>=11);cov[p]=ok;
+      if(A[p]&&B[p]&&!ok) partial.push(POSTES[p].label);
+      rows+=`<tr><td>${POSTES[p].label}</td><td>${amt(B[p],p,yb)}</td><td>${amt(A[p],p,ya)}</td>${cell(A[p],B[p],ok)}</tr>`;
+      sa+=A[p];sb+=B[p];if(A[p]&&B[p]&&ok){ca+=A[p];cb+=B[p]}
+      if(p==='midis'){const a=A.courses+A.midis,b=B.courses+B.midis;rows+=`<tr class="alim"><td>dont alimentation</td><td>${b?eur0.format(b):'–'}</td><td>${a?eur0.format(a):'–'}</td>${cell(a,b,cov.courses&&cov.midis)}</tr>`}
+    }
+    rows+=`<tr class="tt"><td>Total</td><td>${eur0.format(sb)}</td><td>${eur0.format(sa)}</td>${cell(ca,cb)}</tr>`;
+    const notes=[];
+    if(ya===cy||yb===cy) notes.push(`${cy} est en cours : comptée jusqu'à aujourd'hui.`);
+    const missing=BUDGET_POSTES.filter(p=>!!A[p]!==!!B[p]).map(p=>POSTES[p].label);
+    if(missing.length) notes.push(`Non suivi${missing.length>1?'s':''} sur l'une des deux années : ${missing.join(', ')}.`);
+    if(partial.length) notes.push(`Suivi${partial.length>1?'s':''} sur une partie de l'année seulement : ${partial.join(', ')} (nombre de mois indiqué), donc pas d'écart calculé.`);
+    if(missing.length||partial.length) notes.push('L\'écart du total ne compte que les postes comparables.');
+    $('gCompare').innerHTML=`<table class="tbl"><tr><th>Poste</th><th>${yb}</th><th>${ya}</th><th>Écart</th></tr>${rows}</table>`+(notes.length?`<p class="hint">${notes.join(' ')}</p>`:'');
+    $('gYears').innerHTML=`<table class="tbl"><tr><th>Année</th><th>Total</th><th>Postes suivis</th></tr>${ys.slice().reverse().map(y=>{const t=yearTotals(y),n=BUDGET_POSTES.filter(p=>t[p]).length;return `<tr><td>${y}${y===cy?' *':''}</td><td>${eur0.format(BUDGET_POSTES.reduce((a,p)=>a+t[p],0))}</td><td>${n} sur 6</td></tr>`}).join('')}</table><p class="hint">* Année en cours. Avant votre suivi complet, seuls certains postes ont des données (la voiture remonte à 2016) : comparez surtout les années où les 6 postes sont suivis.</p>`;
+  }else{
+    const box=$('gPostes');box.innerHTML='';const g=globalAvg();
+    for(const p of BUDGET_POSTES){
+      const b=document.createElement('button');b.className='tile';b.style.background=`var(--p-${p})`;
+      b.innerHTML=picto(p)+`<b>${POSTES[p].label}</b><span class="v">${g.per[p]!=null?`<strong>${eur0.format(g.per[p])}</strong> / mois`:'–'}</span>`;
+      b.addEventListener('click',()=>{
+        if(['courses','maison','chat'].includes(p)){state.poste=p;state.ptab='bilan'}
+        else if(p==='midis') state.mtab='bilan'; else if(p==='vetements') state.vtab='bilan'; else state.ctab='bilan';
+        go(p);
+      });
+      box.appendChild(b);
+    }
+  }
+}
+$('gTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;state.gtab=b.dataset.t;renderSynthese()});
+$('gYa').addEventListener('change',()=>{state.gya=$('gYa').value;renderSynthese()});
+$('gYb').addEventListener('change',()=>{state.gyb=$('gYb').value;renderSynthese()});
 
 /* ---------- Bientôt ---------- */
 function renderSoon(){
